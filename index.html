@@ -1,0 +1,1261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maal Energy — App Preview</title>
+<meta name="theme-color" content="#0B3FA8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Maal Energy">
+<script src="demo-backend.js"></script>
+<script src="qrcode.js"></script>
+<style>
+:root{--blue:#0B3FA8;--blue2:#0047B3;--sky:#eaf1fd;--orange:#FF8A00;--orange2:#e67a00;--text:#18223a;--muted:#64708a;--border:#dde4f0;--bg:#f4f6fb;--ok:#1d7a46;--okbg:#e7f6ee;--warn:#8a5a00;--warnbg:#fff5dd;--err:#c0362c;--errbg:#fdecea;--card:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:var(--bg);font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue2)}
+.hide{display:none!important}
+
+/* ---------- Login ---------- */
+#login{min-height:100%;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#eaf1fd,#fff 60%,#fff3e3)}
+.loginbox{background:#fff;border:1px solid var(--border);border-radius:18px;padding:28px;width:100%;max-width:380px;box-shadow:0 10px 30px rgba(11,63,168,.08);text-align:center}
+.loginbox img{width:170px;margin-bottom:6px}
+.loginbox h1{font-size:18px;margin:0 0 18px;color:var(--muted);font-weight:600}
+.loginbox .field{text-align:left}
+
+/* ---------- Layout ---------- */
+#app{display:flex;min-height:100%}
+#side{width:236px;background:#fff;border-right:1px solid var(--border);position:fixed;top:0;bottom:0;left:0;display:flex;flex-direction:column;z-index:30;transition:transform .2s}
+#side .logo{padding:16px 18px 10px;border-bottom:1px solid var(--border)}
+#side .logo img{width:120px;display:block}
+#side nav{overflow-y:auto;padding:8px;flex:1}
+#side nav a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;color:var(--text);text-decoration:none;font-weight:600;font-size:14.5px;margin-bottom:2px}
+#side nav a:hover{background:var(--sky)}
+#side nav a.on{background:var(--blue);color:#fff}
+#side nav a .ic{width:22px;text-align:center}
+#side .foot{padding:10px 16px;font-size:12px;color:var(--muted);border-top:1px solid var(--border)}
+#main{margin-left:236px;flex:1;min-width:0;padding:20px 24px 90px}
+#top{display:none}
+#bottom{display:none}
+#scrim{display:none}
+.pagehead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.pagehead h2{margin:0;font-size:22px;color:var(--blue)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* ---------- UI ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:var(--blue);color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--blue2)}
+.btn.or{background:var(--orange)}.btn.or:hover{background:var(--orange2)}
+.btn.sec{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+.btn.sec:hover{background:var(--sky)}
+.btn.ghost{background:#fff;color:var(--muted);border:1px solid var(--border)}
+.btn.red{background:var(--err)}
+.btn.wa{background:#25a35a;color:#fff}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.icon-btn{border:0;background:transparent;cursor:pointer;padding:6px 8px;border-radius:8px;font-size:16px}
+.icon-btn:hover{background:var(--sky)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:16px;color:var(--blue)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+.stat .l{font-size:12.5px;color:var(--muted);font-weight:600}
+.stat .v{font-size:22px;font-weight:800;margin-top:2px}
+.stat .s{font-size:12px;color:var(--muted)}
+.stat.b{border-left:4px solid var(--blue)}.stat.o{border-left:4px solid var(--orange)}.stat.g{border-left:4px solid var(--ok)}.stat.r{border-left:4px solid var(--err)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+.field input,.field select,.field textarea,.inp{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:#fff;font-size:15px}
+.field input:focus,.field select:focus,.field textarea:focus,.inp:focus{outline:2px solid #a9c4f3;border-color:var(--blue)}
+.field.chk label{display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer}
+.field.chk input{width:18px;height:18px;accent-color:var(--blue)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.fgrid .full{grid-column:1/-1}
+.hint{font-size:12px;color:var(--muted)}
+.tablewrap{overflow-x:auto;background:#fff;border:1px solid var(--border);border-radius:14px}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.02em;color:var(--muted);background:#f8faff;padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+table.t td{padding:10px 12px;border-bottom:1px solid #eef2f8;vertical-align:middle}
+table.t tr:last-child td{border-bottom:0}
+table.t td.num,table.t th.num{text-align:right;white-space:nowrap}
+table.t td.act{text-align:right;white-space:nowrap}
+.sub{font-size:12px;color:var(--muted)}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:700;background:#eef2f8;color:var(--muted);white-space:nowrap}
+.badge.ok{background:var(--okbg);color:var(--ok)}.badge.warn{background:var(--warnbg);color:var(--warn)}.badge.err{background:var(--errbg);color:var(--err)}.badge.blue{background:var(--sky);color:var(--blue)}
+.empty{text-align:center;color:var(--muted);padding:28px 10px;font-size:14px}
+.list .row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #eef2f8;font-size:14px;align-items:center}
+.list .row:last-child{border-bottom:0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:1px solid var(--border);background:#fff;padding:7px 14px;border-radius:20px;cursor:pointer;font-weight:600;font-size:13.5px}
+.tab.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.red{color:var(--err)}.green{color:var(--ok)}.orange{color:var(--orange2)}
+.right{text-align:right}
+
+/* ---------- POS ---------- */
+.pos{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;align-items:start}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:60vh;overflow-y:auto;padding:2px}
+.pitem{border:1px solid var(--border);border-radius:11px;padding:10px;background:#fff;cursor:pointer;text-align:left}
+.pitem:hover{border-color:var(--blue);background:#f9fbff}
+.pitem b{display:block;font-size:13.5px;line-height:1.25}
+.pitem .pr{color:var(--blue);font-weight:800;margin-top:4px}
+.pitem.out{opacity:.45}
+.pitem.pk{border-color:#ffd29a;background:#fffaf2}
+.cartline{border-bottom:1px solid #eef2f8;padding:10px 0}
+.cartline .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.cartline .ctrl{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.qty{display:flex;align-items:center;border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.qty button{border:0;background:#f3f6fb;width:32px;height:34px;cursor:pointer;font-size:17px;font-weight:700}
+.qty input{width:46px;border:0;text-align:center;height:34px}
+.cartline .pr{width:90px;padding:7px 8px;border:1px solid var(--border);border-radius:8px}
+.cartline .ser{flex:1;min-width:140px;padding:7px 8px;border:1px solid var(--border);border-radius:8px;font-size:13px}
+.totals .row{display:flex;justify-content:space-between;padding:4px 0}
+.totals .big{font-size:22px;font-weight:800;color:var(--blue)}
+
+/* ---------- Modal / toast ---------- */
+#modal{position:fixed;inset:0;background:rgba(10,20,45,.5);display:none;align-items:flex-start;justify-content:center;z-index:60;padding:30px 12px;overflow-y:auto}
+#modal.show{display:flex}
+#modal .box{background:#fff;border-radius:16px;width:100%;max-width:560px;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+#modal .box.wide{max-width:820px}
+#modal .mh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--border)}
+#modal .mh h3{margin:0;font-size:17px;color:var(--blue)}
+#modal .mb{padding:18px}
+#modal .mf{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--border);flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(150px);background:#18223a;color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;z-index:80;transition:transform .25s;max-width:92%}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.err{background:var(--err)}
+#loading{position:fixed;inset:0;background:rgba(255,255,255,.7);display:none;align-items:center;justify-content:center;z-index:90}
+#loading.show{display:flex}
+.spin{width:42px;height:42px;border:4px solid #d6e2f7;border-top-color:var(--blue);border-radius:50%;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.demo{background:#fff5dd;border:1px solid #f3d48f;color:#7a5200;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:14px}
+#offline{position:fixed;top:0;left:0;right:0;background:var(--err);color:#fff;text-align:center;font-size:13px;padding:6px;z-index:95;display:none}
+
+/* ---------- Receipt ---------- */
+.rcpt{max-width:380px;margin:0 auto;font-size:13.5px}
+.rcpt .hd{text-align:center;border-bottom:1px dashed #999;padding-bottom:10px;margin-bottom:10px}
+.rcpt .hd img{width:110px}
+.rcpt .hd b{display:block;font-size:16px}
+.rcpt table{width:100%;border-collapse:collapse}
+.rcpt td{padding:4px 0;vertical-align:top}
+.rcpt .sn{font-size:11.5px;color:#555}
+.rcpt .tot td{border-top:1px dashed #999;padding-top:6px}
+.rcpt .ft{text-align:center;border-top:1px dashed #999;margin-top:10px;padding-top:8px;font-size:12px}
+#printArea{display:none}
+/* ---------- Vouchers (modern receipts) ---------- */
+.vch{max-width:460px;margin:0 auto;background:#fff;border:1px solid var(--border);border-radius:18px;overflow:hidden;font-size:13.5px;color:#18223a;box-shadow:0 8px 24px rgba(11,63,168,.08);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.vh{display:flex;gap:14px;align-items:center;padding:16px 18px;background:linear-gradient(135deg,#0B3FA8,#1764e0);color:#fff}
+.vlogo{background:#fff;border-radius:12px;padding:6px;width:76px;flex:none}.vlogo img{width:100%;display:block}
+.vshop b{display:block;font-size:17px;letter-spacing:.01em}.vshop span{display:block;font-size:12px;opacity:.85;margin-top:1px}
+.vtitle{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:14px 18px 12px;border-bottom:1px dashed #d5dcea}
+.vk{display:block;font-size:11px;letter-spacing:.06em;color:#e67a00;font-weight:800;text-transform:uppercase}
+.vtitle b{font-size:19px;font-variant-numeric:tabular-nums}.vdate{font-size:12px;color:var(--muted);text-align:right}
+.vbody{padding:14px 18px}
+.vparty{display:flex;justify-content:space-between;gap:12px;margin-bottom:12px}
+.vparty span{display:block;font-size:12.5px;color:var(--muted)}.vparty b{display:block;font-size:14.5px}
+.vparty .right{text-align:right}
+.vl{font-size:10.5px!important;letter-spacing:.05em;font-weight:700;color:#8a94aa!important;text-transform:uppercase;margin-bottom:2px}
+.vpill{display:inline-block!important;background:var(--sky);color:var(--blue)!important;border-radius:20px;padding:3px 10px;font-weight:700;font-size:12.5px!important;margin:2px 0 5px}
+.vstat{display:inline-block!important;border-radius:6px;padding:3px 9px;font-weight:800;font-size:11.5px!important}
+.vstat.paid{background:#e7f6ee;color:#1d7a46!important}.vstat.part{background:#fff5dd;color:#8a5a00!important}.vstat.unpaid{background:#fdecea;color:#c0362c!important}
+.vitems{width:100%;border-collapse:collapse}
+.vitems th{font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:#8a94aa;text-align:left;padding:7px 0;border-bottom:1.5px solid #e2e8f2}
+.vitems td{padding:9px 0;border-bottom:1px solid #f0f3f8;vertical-align:top}
+.vitems .num{text-align:right;padding-left:10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vchip{display:inline-block;font-size:11px;background:#fff3e3;color:#b35f00;border-radius:10px;padding:1px 8px;margin-top:3px;font-weight:600}
+.vsn,.vwar{font-size:11.5px;color:var(--muted);margin-top:3px}
+.vfoot{display:flex;gap:16px;align-items:flex-end;justify-content:space-between;margin-top:14px}
+.vqr{text-align:center;font-size:10px;color:#8a94aa;flex:none}.vqr svg{width:82px;height:82px;display:block;margin:0 auto 3px}
+.vtot{flex:1;max-width:240px;font-variant-numeric:tabular-nums}.vtot div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.vgrand{border-top:2px solid #18223a;margin-top:5px;padding-top:8px!important;font-size:18px;font-weight:800}.vgrand span:last-child{color:#e67a00}
+.vdue{color:#c0362c;font-weight:800}
+.vnote{font-size:12.5px;color:#4a5670;background:#f6f8fc;border-radius:8px;padding:8px 10px;margin:12px 0 0}
+.vthanks{text-align:center;padding:12px 18px;background:#f6f8fc;font-size:12.5px;color:#4a5670;border-top:1px dashed #d5dcea}
+.vamt{margin:2px 0 14px;background:linear-gradient(135deg,#e7f6ee,#f4fbf7);border:1px solid #bfe6cf;border-radius:14px;padding:16px;text-align:center}
+.vamt>span{display:block;font-size:11px;letter-spacing:.06em;color:#1d7a46;font-weight:800;text-transform:uppercase}
+.vamt b{display:block;font-size:32px;color:#1d7a46;margin:2px 0 6px;font-variant-numeric:tabular-nums}
+.vrows div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f0f3f8;font-variant-numeric:tabular-nums}
+.vrows div span:first-child{color:var(--muted)}
+.vrows .strong{font-weight:800;font-size:15px;border-bottom:0}
+/* ---------- Receive payment ---------- */
+.rpcust{display:flex;gap:12px;align-items:center;background:#f6f8fc;border-radius:14px;padding:12px 14px;margin-bottom:16px}
+.av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#0B3FA8,#1764e0);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.rpcust .right{margin-left:auto;text-align:right}.rpcust .right b{display:block;font-size:21px}
+.rplabel{display:block;font-size:13px;font-weight:700;margin:0 0 6px}
+.rpamt{display:flex;align-items:center;border:2px solid var(--blue);border-radius:14px;padding:2px 14px;background:#fff}
+.rpamt span{font-size:26px;font-weight:800;color:var(--muted)}
+.rpamt input{border:0;outline:0;font-size:32px;font-weight:800;width:100%;padding:8px;background:transparent;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 16px}
+.chip{border:1px solid var(--border);background:#fff;border-radius:20px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.chip:hover,.chip.on{border-color:var(--blue);color:var(--blue);background:var(--sky)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.seg button{border:1.5px solid var(--border);background:#fff;border-radius:12px;padding:10px 4px;font-weight:700;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.seg button span{font-size:20px}
+.seg button.on{border-color:var(--blue);background:var(--sky);color:var(--blue);box-shadow:0 0 0 2px rgba(11,63,168,.15)}
+.rpafter{border-radius:10px;padding:11px 13px;font-size:14px;background:var(--sky);color:var(--blue)}
+.rpafter.ok{background:var(--okbg);color:var(--ok)}.rpafter.bad{background:var(--errbg);color:var(--err)}
+@media(max-width:440px){.seg{grid-template-columns:1fr 1fr}.vfoot{flex-direction:column-reverse;align-items:stretch}.vtot{max-width:none}}
+@media print{#printArea .vch{max-width:520px;border:0;box-shadow:none}}
+
+
+/* ---------- Mobile ---------- */
+@media(max-width:900px){
+  #side{transform:translateX(-100%);box-shadow:0 0 40px rgba(0,0,0,.2)}
+  #side.open{transform:none}
+  #scrim.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:25}
+  #main{margin-left:0;padding:70px 12px 90px}
+  #top{display:flex;position:fixed;top:0;left:0;right:0;height:56px;background:#fff;border-bottom:1px solid var(--border);align-items:center;justify-content:space-between;padding:0 10px;z-index:20}
+  #top img{height:38px}
+  #top .menu{font-size:24px;border:0;background:none;padding:6px 10px;cursor:pointer}
+  #bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+  #bottom a{flex:1;text-align:center;padding:7px 2px 6px;font-size:11px;color:var(--muted);text-decoration:none;font-weight:600}
+  #bottom a .ic{display:block;font-size:20px}
+  #bottom a.on{color:var(--blue)}
+  #bottom a.sale .ic{background:var(--orange);color:#fff;width:44px;height:44px;line-height:44px;border-radius:50%;margin:-20px auto 2px;box-shadow:0 4px 12px rgba(255,138,0,.4)}
+  .pos{grid-template-columns:1fr}
+  .grid2{grid-template-columns:1fr}
+  .pgrid{max-height:none}
+  .pagehead h2{font-size:19px}
+}
+@media(max-width:560px){
+  .fgrid{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat .v{font-size:18px}
+  table.t .hm{display:none}
+  #modal{padding:0;align-items:stretch}
+  #modal .box{border-radius:0;min-height:100%}
+}
+@media print{
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{display:block!important;position:absolute;left:0;top:0;width:100%}
+}
+</style>
+</head>
+<body>
+<div id="offline">⚠️ No internet — changes can't be saved until the connection is back.</div>
+
+<!-- LOGIN -->
+<div id="login" class="hide">
+  <form class="loginbox" onsubmit="doLogin(event)">
+    <img src="maal-energy-logo.png" alt="Maal Energy">
+    <h1>Shop Management</h1>
+    <div class="field"><label>Email</label><input id="lgEmail" type="email" required autocomplete="username"></div>
+    <div class="field"><label>Password</label><input id="lgPass" type="password" required autocomplete="current-password"></div>
+    <button class="btn block" type="submit">Sign in</button>
+    <p class="hint" id="lgMsg" style="margin:12px 0 0"></p>
+  </form>
+</div>
+
+<!-- APP -->
+<div id="app" class="hide">
+  <aside id="side">
+    <div class="logo"><img src="maal-energy-logo.png" alt="Maal Energy"><button class="btn or sm block hide installBtn" style="margin-top:10px" onclick="installApp()">📲 Install app</button></div>
+    <nav id="nav"></nav>
+    <div class="foot" id="userFoot"></div>
+  </aside>
+  <div id="scrim" onclick="toggleSide(false)"></div>
+  <header id="top"><button class="menu" onclick="toggleSide(true)" aria-label="Menu">☰</button><img src="maal-energy-logo.png" alt="Maal Energy"><button class="menu" onclick="go('pos')" aria-label="New sale">🛒</button></header>
+  <main id="main"></main>
+  <nav id="bottom"></nav>
+</div>
+
+<div id="modal" onclick="if(event.target===this)closeModal()"><div class="box" id="mbox"><div class="mh"><h3 id="mtitle"></h3><button class="icon-btn" onclick="closeModal()">✕</button></div><div class="mb" id="mbody"></div><div class="mf" id="mfoot"></div></div></div>
+<div id="toast"></div>
+<div id="loading"><div class="spin"></div></div>
+<div id="printArea"></div>
+
+<script>
+/* =====================================================
+   MAAL ENERGY ERP
+   1) Supabase > Project Settings > API: copy the URL and the anon key
+   2) Paste them into the two lines below
+   ===================================================== */
+const SUPABASE_URL = 'https://demo.local';
+const SUPABASE_KEY = 'demo';
+
+let db = null;
+function makeClient(){
+  if(!window.supabase) return 'The app could not load. Check your internet connection and refresh the page.';
+  if(SUPABASE_URL.startsWith('PASTE') || SUPABASE_KEY.startsWith('PASTE')) return 'Supabase is not connected yet. Open index.html and paste your SUPABASE_URL and SUPABASE_KEY.';
+  if(!/^https:\/\/[^\s'"]+$/.test(SUPABASE_URL.trim())) return 'SUPABASE_URL is not valid. It should look like: https://abcdefgh.supabase.co';
+  try { db = window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_KEY.trim()); return null; }
+  catch(e){ return 'Supabase settings are not valid: ' + (e.message || e); }
+}
+const TABLES = ['products','packages','customers','sales','payments','suppliers','purchases','supplier_payments','jobs','claims','expenses'];
+const S = {settings:{}}; TABLES.forEach(t => S[t] = []);
+let USER = null;
+
+const CATS = ['Panel','Battery','Inverter','Charge controller','Cable','Breaker / Fuse','Mounting & accessories','Lights & appliances','Other'];
+const METHODS = ['Cash','Zaad','eDahab','Bank'];
+const EXP_CATS = ['Rent','Salaries','Electricity / water','Transport','Shipping','Advertising','Repairs','Other'];
+const JOB_ST = ['Pending','In progress','Done'];
+const CLAIM_ST = ['Open','Repaired','Replaced','Rejected'];
+
+const PAGES = [
+  ['dash','🏠','Dashboard'],['pos','🛒','New sale'],['sales','🧾','Sales'],['stock','📦','Stock'],
+  ['pkgs','🎁','Packages'],['cust','👥','Customers'],['calc','🔆','Load calculator'],['jobs','🔧','Installations'],
+  ['warr','🛡️','Warranty'],['buy','🚚','Purchases'],['exp','💸','Expenses'],['rep','📊','Reports'],['set','⚙️','Settings']
+];
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n = v => { const x = Number(v); return isFinite(x) ? x : 0; };
+const r2 = v => Math.round(n(v) * 100) / 100;
+const money = v => (n(v) < 0 ? '-$' : '$') + Math.abs(n(v)).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const monthStr = () => today().slice(0,7);
+const fmtD = s => { if(!s) return ''; const [y,m,d] = s.split('-'); return `${d}/${m}/${y}`; };
+const addMonths = (s, m) => { const d = new Date(s + 'T00:00:00'); d.setMonth(d.getMonth() + n(m)); return d; };
+const daysBetween = (a, b) => Math.round((b - a) / 864e5);
+const dayWord = d => d === 1 ? '1 day' : d + ' days';
+const sum = (arr, f) => arr.reduce((a, x) => a + n(typeof f === 'function' ? f(x) : x[f]), 0);
+const byId = (t, id) => S[t].find(x => x.id === id);
+const custName = id => id ? (byId('customers', id)?.name || '—') : 'Walk-in customer';
+const opts = (arr, sel) => arr.map(o => { const v = Array.isArray(o) ? o[0] : o, l = Array.isArray(o) ? o[1] : o; return `<option value="${esc(v)}" ${String(v)===String(sel??'')?'selected':''}>${esc(l)}</option>`; }).join('');
+const phoneIntl = p => { let d = String(p||'').replace(/\D/g,''); if(!d) return ''; if(d.startsWith('00')) d = d.slice(2); if(d.startsWith('0')) d = '252' + d.slice(1); if(d.length <= 9) d = '252' + d; return d; };
+const waLink = (p, text) => `https://wa.me/${phoneIntl(p)}?text=${encodeURIComponent(text)}`;
+const wattsOf = p => { const m = String((p.spec||'') + ' ' + (p.name||'')).match(/(\d+(?:\.\d+)?)\s*w\b/i); return m ? n(m[1]) : 0; };
+
+function toast(msg, isErr){ const t = $('toast'); t.textContent = msg; t.className = 'show' + (isErr ? ' err' : ''); clearTimeout(t._h); t._h = setTimeout(() => t.className = '', isErr ? 4500 : 2600); }
+function loading(on){ $('loading').classList.toggle('show', !!on); }
+function fail(e){ console.error(e); toast('Error: ' + (e?.message || e), true); loading(false); }
+
+/* ---------- Data ---------- */
+async function fetchAll(t){
+  let all = [], from = 0;
+  while(true){
+    const { data, error } = await db.from(t).select('*').order('created_at', {ascending:false}).range(from, from + 999);
+    if(error) throw error;
+    all = all.concat(data || []);
+    if(!data || data.length < 1000) break;
+    from += 1000;
+  }
+  return all;
+}
+async function loadAll(){
+  const res = await Promise.all(TABLES.map(fetchAll));
+  res.forEach((rows, i) => S[TABLES[i]] = rows);
+  const st = await db.from('settings').select('*').maybeSingle();
+  if(st.error) throw st.error;
+  if(st.data) S.settings = st.data;
+  else { const r = await db.from('settings').insert({}).select().single(); if(r.error) throw r.error; S.settings = r.data; }
+  saveCache();
+}
+const CACHE_KEY = 'maalEnergyCache.v1';
+function saveCache(){ try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), user: USER?.id, data: S })); } catch(e){} }
+function loadCache(){ try { const c = JSON.parse(localStorage.getItem(CACHE_KEY)); if(c && c.user === USER?.id){ Object.assign(S, c.data); return c.at; } } catch(e){} return null; }
+async function ins(t, obj){ const { data, error } = await db.from(t).insert(obj).select().single(); if(error) throw error; S[t].unshift(data); saveCacheSoon(); return data; }
+let _cacheT; function saveCacheSoon(){ clearTimeout(_cacheT); _cacheT = setTimeout(saveCache, 800); }
+async function upd(t, id, patch){ const { data, error } = await db.from(t).update(patch).eq('id', id).select().single(); if(error) throw error; const i = S[t].findIndex(x => x.id === id); if(i >= 0) S[t][i] = data; saveCacheSoon(); return data; }
+async function del(t, id){ const { error } = await db.from(t).delete().eq('id', id); if(error) throw error; S[t] = S[t].filter(x => x.id !== id); saveCacheSoon(); }
+async function changeStock(pid, delta, newCost){
+  const p = byId('products', pid); if(!p) return;
+  const patch = { qty: r2(n(p.qty) + n(delta)) };
+  if(newCost != null) patch.cost = n(newCost);
+  await upd('products', pid, patch);
+}
+
+/* ---------- Business calculations ---------- */
+const saleCost = s => sum(s.items || [], i => n(i.cost) * n(i.qty));
+const saleProfit = s => n(s.total) - saleCost(s);
+function custBalance(id){ return r2(sum(S.sales.filter(s => s.customer_id === id), s => n(s.total) - n(s.paid)) - sum(S.payments.filter(p => p.customer_id === id), 'amount')); }
+function suppBalance(id){ return r2(sum(S.purchases.filter(p => p.supplier_id === id), p => n(p.total) - n(p.paid)) - sum(S.supplier_payments.filter(p => p.supplier_id === id), 'amount')); }
+function allSerials(){
+  const out = [];
+  S.sales.forEach(s => (s.items || []).forEach(i => (i.serials || []).forEach(sn => {
+    if(!sn) return;
+    const end = n(i.warranty_months) > 0 ? addMonths(s.date, i.warranty_months) : null;
+    out.push({ serial: sn, product: i.name, sale: s, customer_id: s.customer_id, months: n(i.warranty_months), end, left: end ? daysBetween(new Date(today() + 'T00:00:00'), end) : null });
+  })));
+  return out;
+}
+
+/* ---------- Auth ---------- */
+async function init(){
+  window.addEventListener('online', () => $('offline').style.display = 'none');
+  window.addEventListener('offline', () => $('offline').style.display = 'block');
+  if(!navigator.onLine) $('offline').style.display = 'block';
+  const problem = makeClient();
+  if(problem){
+    $('login').classList.remove('hide');
+    $('lgMsg').innerHTML = '<b class="red">' + esc(problem) + '</b>';
+    return;
+  }
+  let session = null;
+  try { session = (await db.auth.getSession()).data.session; } catch(e){ console.error(e); }
+  if(session){ USER = session.user; await boot(); }
+  else $('login').classList.remove('hide');
+}
+async function doLogin(e){
+  e.preventDefault(); $('lgMsg').textContent = '';
+  if(!db){ const p = makeClient(); if(p){ $('lgMsg').innerHTML = '<b class="red">' + esc(p) + '</b>'; return; } }
+  loading(true);
+  const { data, error } = await db.auth.signInWithPassword({ email: $('lgEmail').value.trim(), password: $('lgPass').value });
+  loading(false);
+  if(error){ $('lgMsg').innerHTML = '<span class="red">Wrong email or password.</span>'; return; }
+  USER = data.user; $('login').classList.add('hide'); await boot();
+}
+async function logout(){ await db.auth.signOut(); location.hash = ''; location.reload(); }
+async function boot(){
+  loading(true);
+  try { await loadAll(); }
+  catch(e){
+    const at = loadCache();
+    if(!at){ fail(e); return; }
+    toast('📴 Offline — showing data saved ' + new Date(at).toLocaleString() + '. New changes need internet.', true);
+  }
+  loading(false);
+  $('app').classList.remove('hide');
+  $('userFoot').innerHTML = esc(USER?.email || '') + '<br><a href="#" onclick="logout();return false">Sign out</a>';
+  buildNav(); render(); showInstall();
+}
+
+/* ---------- Navigation ---------- */
+function buildNav(){
+  $('nav').innerHTML = PAGES.map(([k, ic, l]) => `<a href="#${k}" data-p="${k}" onclick="toggleSide(false)"><span class="ic">${ic}</span>${l}</a>`).join('');
+  const b = [['dash','🏠','Home'],['stock','📦','Stock'],['pos','🛒','Sell'],['cust','👥','Customers'],['more','☰','More']];
+  $('bottom').innerHTML = b.map(([k, ic, l]) => k === 'more'
+    ? `<a href="#" onclick="toggleSide(true);return false"><span class="ic">${ic}</span>${l}</a>`
+    : `<a href="#${k}" data-p="${k}" class="${k==='pos'?'sale':''}"><span class="ic">${ic}</span>${l}</a>`).join('');
+}
+function toggleSide(open){ $('side').classList.toggle('open', open); $('scrim').classList.toggle('show', open); }
+function go(p){ if(location.hash === '#' + p) render(); else location.hash = p; }
+window.addEventListener('hashchange', render);
+const VIEWS = {};
+function render(){
+  if(!USER) return;
+  let p = location.hash.slice(1) || 'dash'; if(!VIEWS[p]) p = 'dash';
+  document.querySelectorAll('[data-p]').forEach(a => a.classList.toggle('on', a.dataset.p === p));
+  $('main').innerHTML = '<div class="demo">Preview with sample data — try anything. Changes reset when the page is reloaded.</div>' + VIEWS[p]();
+  if(AFTER[p]) AFTER[p]();
+  window.scrollTo(0, 0);
+}
+const AFTER = {};
+
+/* ---------- Modal & forms ---------- */
+let MODAL_SAVE = null;
+function modal(title, body, { onSave, saveText = 'Save', wide = false, extra = '' } = {}){
+  $('mtitle').textContent = title; $('mbody').innerHTML = body;
+  $('mbox').className = 'box' + (wide ? ' wide' : '');
+  MODAL_SAVE = onSave || null;
+  $('mfoot').innerHTML = extra + `<button class="btn ghost" onclick="closeModal()">${onSave ? 'Cancel' : 'Close'}</button>` + (onSave ? `<button class="btn" id="mSaveBtn" onclick="modalSave()">${saveText}</button>` : '');
+  $('modal').classList.add('show');
+  const f = $('mbody').querySelector('input:not([type=hidden]):not([readonly]),select,textarea'); if(f && window.innerWidth > 900) f.focus();
+}
+function closeModal(){ $('modal').classList.remove('show'); MODAL_SAVE = null; }
+async function modalSave(){
+  if(!MODAL_SAVE) return;
+  const b = $('mSaveBtn'); b.disabled = true;
+  try { const r = await MODAL_SAVE(); if(r !== false) closeModal(); }
+  catch(e){ fail(e); }
+  finally { if($('mSaveBtn')) $('mSaveBtn').disabled = false; loading(false); }
+}
+function confirmBox(msg, onYes, yesText = 'Yes, delete'){
+  modal('Are you sure?', `<p style="margin:0">${msg}</p>`, { onSave: onYes, saveText: yesText });
+  $('mSaveBtn').classList.add('red');
+}
+function formHTML(fields, v = {}){
+  return '<div class="fgrid">' + fields.map(f => {
+    const val = v[f.k] ?? f.def ?? '';
+    const id = 'f_' + f.k, cls = 'field' + (f.full ? ' full' : '') + (f.type === 'check' ? ' chk' : '');
+    const req = f.req ? ' <span class="red">*</span>' : '';
+    let inp;
+    if(f.type === 'select') inp = `<select id="${id}">${opts(f.opts, val)}</select>`;
+    else if(f.type === 'textarea') inp = `<textarea id="${id}" rows="2">${esc(val)}</textarea>`;
+    else if(f.type === 'check') return `<div class="${cls}"><label><input type="checkbox" id="${id}" ${val ? 'checked' : ''}> ${f.l}</label>${f.hint ? `<div class="hint">${f.hint}</div>` : ''}</div>`;
+    else inp = `<input id="${id}" type="${f.type || 'text'}" value="${esc(val)}" ${f.type === 'number' ? 'step="any" inputmode="decimal"' : ''} ${f.ph ? `placeholder="${esc(f.ph)}"` : ''}>`;
+    return `<div class="${cls}"><label for="${id}">${f.l}${req}</label>${inp}${f.hint ? `<div class="hint">${f.hint}</div>` : ''}</div>`;
+  }).join('') + '</div>';
+}
+function readForm(fields){
+  const o = {};
+  for(const f of fields){
+    const el = $('f_' + f.k);
+    let v = f.type === 'check' ? el.checked : el.value.trim();
+    if(f.type === 'number') v = v === '' ? 0 : n(v);
+    if(f.type === 'select' && f.nullable && v === '') v = null;
+    if(f.req && (v === '' || v == null)){ el.focus(); toast('Please fill in: ' + f.l, true); throw 'stop'; }
+    o[f.k] = v;
+  }
+  return o;
+}
+async function guard(fn){ try { return await fn(); } catch(e){ if(e === 'stop') return false; throw e; } }
+
+/* =====================================================
+   1. DASHBOARD
+   ===================================================== */
+VIEWS.dash = () => {
+  const t = today(), m = monthStr();
+  const sT = S.sales.filter(s => s.date === t), sM = S.sales.filter(s => (s.date || '').startsWith(m));
+  const expM = sum(S.expenses.filter(e => (e.date || '').startsWith(m)), 'amount');
+  const debt = sum(S.customers, c => Math.max(0, custBalance(c.id)));
+  const owe = sum(S.suppliers, s => Math.max(0, suppBalance(s.id)));
+  const low = S.products.filter(p => p.active !== false && n(p.qty) <= n(p.min_qty)).sort((a, b) => n(a.qty) - n(b.qty));
+  const jobs = S.jobs.filter(j => j.status !== 'Done').sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  const warr = allSerials().filter(x => x.left != null && x.left >= 0 && x.left <= 30).sort((a, b) => a.left - b.left);
+  const stockVal = sum(S.products, p => n(p.cost) * Math.max(0, n(p.qty)));
+  return `
+  <div class="pagehead"><h2>${esc(S.settings.shop_name || 'Maal Energy')}</h2><div class="toolbar"><span class="sub">${fmtD(t)}</span><button class="btn or" onclick="go('pos')">🛒 New sale</button></div></div>
+  <div class="stats">
+    <div class="stat b"><div class="l">Sales today</div><div class="v">${money(sum(sT,'total'))}</div><div class="s">${sT.length} sales · profit ${money(sum(sT, saleProfit))}</div></div>
+    <div class="stat o"><div class="l">Sales this month</div><div class="v">${money(sum(sM,'total'))}</div><div class="s">${sM.length} sales</div></div>
+    <div class="stat g"><div class="l">Net profit (this month)</div><div class="v">${money(sum(sM, saleProfit) - expM)}</div><div class="s">after ${money(expM)} expenses</div></div>
+    <div class="stat r"><div class="l">Customer debt</div><div class="v">${money(debt)}</div><div class="s">owed to you</div></div>
+    <div class="stat"><div class="l">Supplier debt</div><div class="v">${money(owe)}</div><div class="s">you owe</div></div>
+    <div class="stat"><div class="l">Stock value</div><div class="v">${money(stockVal)}</div><div class="s">at cost price</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>⚠️ Low stock (${low.length})</h3><div class="list">${low.slice(0,8).map(p => `<div class="row"><span>${esc(p.name)} <span class="sub">${esc(p.spec||'')}</span></span><span class="badge ${n(p.qty)<=0?'err':'warn'}">${n(p.qty)} ${esc(p.unit||'')}</span></div>`).join('') || '<div class="empty">All stock levels are fine ✅</div>'}</div></div>
+    <div class="card"><h3>🔧 Open installations (${jobs.length})</h3><div class="list">${jobs.slice(0,8).map(j => `<div class="row"><span>${esc(custName(j.customer_id))}<br><span class="sub">${fmtD(j.date)} · ${esc(j.location||'')}</span></span><span class="badge ${j.status==='In progress'?'blue':'warn'}">${esc(j.status)}</span></div>`).join('') || '<div class="empty">No pending installations</div>'}</div></div>
+    <div class="card"><h3>🛡️ Warranties ending within 30 days</h3><div class="list">${warr.slice(0,8).map(w => `<div class="row"><span>${esc(w.product)}<br><span class="sub">${esc(w.serial)} · ${esc(custName(w.customer_id))}</span></span><span class="badge warn">${dayWord(w.left)}</span></div>`).join('') || '<div class="empty">None</div>'}</div></div>
+    <div class="card"><h3>🧾 Latest sales</h3><div class="list">${S.sales.slice(0,8).map(s => `<div class="row"><span>#${s.no} · ${esc(custName(s.customer_id))}<br><span class="sub">${fmtD(s.date)} · ${esc(s.method)}</span></span><span><b>${money(s.total)}</b> <button class="icon-btn" onclick="showReceipt('${s.id}')">🧾</button></span></div>`).join('') || '<div class="empty">No sales yet</div>'}</div></div>
+  </div>`;
+};
+
+/* =====================================================
+   2. NEW SALE (POS)
+   ===================================================== */
+let CART = [], POS = {};
+function resetPOS(){ CART = []; POS = { customer_id: '', discount: 0, method: 'Cash', paid: null, install: false, fee: 0, location: '', notes: '', q: '', cat: '' }; }
+resetPOS();
+const cartSub = () => r2(sum(CART, l => n(l.qty) * n(l.price)));
+const cartTotal = () => r2(cartSub() - n(POS.discount) + (POS.install ? n(POS.fee) : 0));
+const inCart = pid => sum(CART.filter(l => l.product_id === pid), 'qty');
+
+VIEWS.pos = () => `
+  <div class="pagehead"><h2>🛒 New sale</h2><div class="toolbar"><button class="btn ghost sm" onclick="if(CART.length){resetPOS();render()}">Clear cart</button></div></div>
+  <div class="pos">
+    <div class="card">
+      <div class="toolbar" style="margin-bottom:10px">
+        <input class="inp" id="posQ" placeholder="🔍 Search products or packages…" value="${esc(POS.q)}" oninput="POS.q=this.value;drawPList()" style="flex:1;min-width:180px">
+        <select class="inp" style="width:auto" onchange="POS.cat=this.value;drawPList()"><option value="">All</option><option value="__pk" ${POS.cat==='__pk'?'selected':''}>🎁 Packages</option>${opts(CATS, POS.cat)}</select>
+      </div>
+      <div class="pgrid" id="plist"></div>
+    </div>
+    <div class="card" id="cart"></div>
+  </div>`;
+AFTER.pos = () => { drawPList(); drawCart(); };
+
+function drawPList(){
+  const q = POS.q.toLowerCase(), el = $('plist'); if(!el) return;
+  let html = '';
+  if(!POS.cat || POS.cat === '__pk'){
+    html += S.packages.filter(k => !q || k.name.toLowerCase().includes(q)).map(k => `<button class="pitem pk" onclick="addPackage('${k.id}')"><b>🎁 ${esc(k.name)}</b><span class="sub">${(k.items||[]).length} items</span><div class="pr">${money(k.price)}</div></button>`).join('');
+  }
+  if(POS.cat !== '__pk'){
+    html += S.products.filter(p => p.active !== false && (!POS.cat || p.category === POS.cat) && (!q || (p.name + ' ' + (p.brand||'') + ' ' + (p.spec||'')).toLowerCase().includes(q)))
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map(p => `<button class="pitem ${n(p.qty) - inCart(p.id) <= 0 ? 'out' : ''}" onclick="addToCart('${p.id}')"><b>${esc(p.name)}</b><span class="sub">${esc([p.brand, p.spec].filter(Boolean).join(' · '))}</span><div class="pr">${money(p.price)}</div><span class="sub">In stock: ${n(p.qty) - inCart(p.id)}</span></button>`).join('');
+  }
+  el.innerHTML = html || `<div class="empty" style="grid-column:1/-1">No products found. <a href="#stock">Add products</a></div>`;
+}
+function addToCart(pid, qty = 1){
+  const p = byId('products', pid); if(!p) return;
+  if(n(p.qty) - inCart(pid) < qty){ toast(`${p.name}: not enough stock (${n(p.qty) - inCart(pid)} left)`, true); return false; }
+  const line = CART.find(l => l.product_id === pid && !l.pkg);
+  if(line) line.qty += qty;
+  else CART.push({ product_id: pid, name: p.name + (p.spec ? ' ' + p.spec : ''), qty, price: n(p.price), cost: n(p.cost), warranty_months: n(p.warranty_months), has_serial: !!p.has_serial, serials: '', pkg: null });
+  drawCart(); drawPList(); return true;
+}
+function addPackage(kid){
+  const k = byId('packages', kid); if(!k) return;
+  const items = (k.items || []).map(i => ({ p: byId('products', i.product_id), qty: n(i.qty) })).filter(i => i.p);
+  if(!items.length){ toast('This package has no items', true); return; }
+  for(const i of items) if(n(i.p.qty) - inCart(i.p.id) < i.qty){ toast(`Can't sell this package: not enough ${i.p.name}`, true); return; }
+  const base = sum(items, i => n(i.p.price) * i.qty);
+  const f = base > 0 ? n(k.price) / base : 0;
+  const lines = items.map(i => ({ product_id: i.p.id, name: i.p.name + (i.p.spec ? ' ' + i.p.spec : ''), qty: i.qty, price: r2(n(i.p.price) * f), cost: n(i.p.cost), warranty_months: n(i.p.warranty_months), has_serial: !!i.p.has_serial, serials: '', pkg: k.name }));
+  const diff = r2(n(k.price) - sum(lines, l => l.qty * l.price));
+  const one = lines.find(l => l.qty === 1);
+  if(one) one.price = r2(one.price + diff); else POS.discount = r2(n(POS.discount) - diff);
+  CART.push(...lines);
+  if(n(k.install_fee) > 0){ POS.install = true; POS.fee = n(k.install_fee); }
+  toast('🎁 ' + k.name + ' added');
+  drawCart(); drawPList();
+}
+function setQty(i, v){
+  const l = CART[i]; if(!l) return; v = Math.max(0, n(v));
+  const p = byId('products', l.product_id);
+  if(p && v - l.qty > n(p.qty) - inCart(p.id)){ toast('Not enough stock', true); drawCart(); return; }
+  if(v === 0) CART.splice(i, 1); else l.qty = v;
+  drawCart(); drawPList();
+}
+function drawCart(){
+  const el = $('cart'); if(!el) return;
+  const total = cartTotal();
+  const paid = POS.paid == null ? total : n(POS.paid);
+  el.innerHTML = `
+    <h3>Cart (${CART.length})</h3>
+    ${CART.length ? CART.map((l, i) => `
+      <div class="cartline">
+        <div class="top"><div><b>${esc(l.name)}</b>${l.pkg ? `<div class="sub">🎁 ${esc(l.pkg)}</div>` : ''}${l.warranty_months ? `<div class="sub">Warranty: ${l.warranty_months} months</div>` : ''}</div><b>${money(l.qty * l.price)}</b></div>
+        <div class="ctrl">
+          <div class="qty"><button onclick="setQty(${i},${l.qty - 1})">−</button><input value="${l.qty}" inputmode="decimal" onchange="setQty(${i},this.value)"><button onclick="setQty(${i},${l.qty + 1})">+</button></div>
+          <span class="sub">× $</span><input class="pr" value="${l.price}" inputmode="decimal" onchange="CART[${i}].price=n(this.value);drawCart()">
+          ${l.has_serial ? `<input class="ser" placeholder="Serial no. (${l.qty}) — separate with commas" value="${esc(l.serials)}" oninput="CART[${i}].serials=this.value">` : ''}
+        </div>
+      </div>`).join('') : '<div class="empty">The cart is empty.<br>Tap a product to add it.</div>'}
+    <div class="field" style="margin-top:12px"><label>Customer</label>
+      <div class="toolbar"><select class="inp" style="flex:1" onchange="POS.customer_id=this.value;drawCart()"><option value="">Walk-in customer (not registered)</option>${opts(S.customers.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c => [c.id, c.name + (c.phone ? ' · ' + c.phone : '')]), POS.customer_id)}</select><button class="btn sec sm" onclick="editCustomer(null,true)">+ New</button></div>
+    </div>
+    <div class="field chk"><label><input type="checkbox" ${POS.install ? 'checked' : ''} onchange="POS.install=this.checked;drawCart()"> 🔧 Add installation</label></div>
+    ${POS.install ? `<div class="fgrid"><div class="field"><label>Installation fee ($)</label><input value="${POS.fee}" inputmode="decimal" onchange="POS.fee=n(this.value);drawCart()"></div><div class="field"><label>Location</label><input value="${esc(POS.location)}" oninput="POS.location=this.value" placeholder="Area, city"></div></div>` : ''}
+    <div class="fgrid">
+      <div class="field"><label>Discount ($)</label><input value="${POS.discount}" inputmode="decimal" onchange="POS.discount=n(this.value);drawCart()"></div>
+      <div class="field"><label>Payment method</label><select onchange="POS.method=this.value">${opts(METHODS, POS.method)}</select></div>
+    </div>
+    <div class="totals">
+      <div class="row"><span>Items subtotal</span><span>${money(cartSub())}</span></div>
+      ${n(POS.discount) ? `<div class="row"><span>Discount</span><span class="red">−${money(POS.discount)}</span></div>` : ''}
+      ${POS.install ? `<div class="row"><span>Installation</span><span>${money(POS.fee)}</span></div>` : ''}
+      <div class="row"><span><b>Total</b></span><span class="big">${money(total)}</span></div>
+    </div>
+    <div class="fgrid" style="margin-top:8px">
+      <div class="field"><label>Amount paid ($)</label><input id="posPaid" value="${paid}" inputmode="decimal" onchange="POS.paid=n(this.value);drawCart()"></div>
+      <div class="field"><label>Balance (debt)</label><input readonly value="${money(Math.max(0, total - paid))}" class="${total - paid > 0 ? 'red' : ''}"></div>
+    </div>
+    <div class="field"><label>Notes</label><input value="${esc(POS.notes)}" oninput="POS.notes=this.value"></div>
+    <button class="btn or block" onclick="saveSale()" ${CART.length ? '' : 'disabled'}>✅ Complete sale · ${money(total)}</button>`;
+}
+async function saveSale(){
+  if(!CART.length) return;
+  const total = cartTotal(), paid = POS.paid == null ? total : n(POS.paid);
+  if(total < 0){ toast('The discount is larger than the total', true); return; }
+  if(paid < total && !POS.customer_id){ toast('Credit sale: please choose a customer (or add a new one)', true); return; }
+  for(const l of CART){
+    const sn = l.serials.split(/[,\n]/).map(s => s.trim()).filter(Boolean);
+    if(l.has_serial && sn.length && sn.length !== n(l.qty)){ toast(`${l.name}: ${l.qty} serial numbers needed, ${sn.length} entered`, true); return; }
+  }
+  loading(true);
+  try {
+    const items = CART.map(l => ({ product_id: l.product_id, name: l.name, qty: n(l.qty), price: n(l.price), cost: n(l.cost), warranty_months: n(l.warranty_months), serials: l.serials.split(/[,\n]/).map(s => s.trim()).filter(Boolean), pkg: l.pkg || null }));
+    if(POS.install && n(POS.fee) > 0) items.push({ product_id: null, name: 'Installation', qty: 1, price: n(POS.fee), cost: 0, warranty_months: 0, serials: [] });
+    const sale = await ins('sales', { customer_id: POS.customer_id || null, date: today(), items, discount: n(POS.discount), total, paid: Math.max(0, Math.min(paid, total)), method: POS.method, notes: POS.notes });
+    for(const l of CART) await changeStock(l.product_id, -n(l.qty));
+    if(POS.install) await ins('jobs', { customer_id: POS.customer_id || null, sale_id: sale.id, date: today(), location: POS.location, fee: n(POS.fee), status: 'Pending' });
+    resetPOS(); loading(false); render(); toast('✅ Sale saved');
+    showReceipt(sale.id);
+  } catch(e){ fail(e); }
+}
+
+/* ---------- Receipts (sales + payments) ---------- */
+const PAY_ICON = { 'Cash': '💵', 'Zaad': '📱', 'eDahab': '📲', 'Bank': '🏦' };
+const recNo = (p, no) => p + '-' + String(no || 0).padStart(5, '0');
+function qrSVG(text){ try { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 3, margin: 0, scalable: true }); } catch(e){ return ''; } }
+function statusOf(total, paid){ const bal = r2(n(total) - n(paid)); return bal <= 0 ? ['Paid', 'paid'] : n(paid) > 0 ? ['Partly paid', 'part'] : ['Unpaid', 'unpaid']; }
+function whenOf(r){ const d = r.created_at ? new Date(r.created_at) : null; return fmtD(r.date) + (d && !isNaN(d) ? ' · ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : ''); }
+function voucherHead(kind, no, when){
+  const st = S.settings;
+  return `<div class="vh"><div class="vlogo"><img src="maal-energy-logo.png" alt=""></div><div class="vshop"><b>${esc(st.shop_name || 'Maal Energy')}</b>${st.address ? `<span>${esc(st.address)}</span>` : ''}${st.phone ? `<span>☎ ${esc(st.phone)}</span>` : ''}</div></div>
+    <div class="vtitle"><div><span class="vk">${kind}</span><b>${no}</b></div><div class="vdate">${when}</div></div>`;
+}
+function receiptHTML(s){
+  const c = s.customer_id ? byId('customers', s.customer_id) : null, st = S.settings;
+  const bal = r2(n(s.total) - n(s.paid)), [stt, cls] = statusOf(s.total, s.paid);
+  const sub = sum(s.items || [], i => n(i.qty) * n(i.price));
+  const qr = qrSVG(`${st.shop_name || 'Maal Energy'}\nReceipt ${recNo('INV', s.no)}\nDate ${fmtD(s.date)}\nTotal ${money(s.total)}\nPaid ${money(s.paid)}\nStatus ${stt}`);
+  return `<div class="vch">${voucherHead('Sales receipt', recNo('INV', s.no), whenOf(s))}
+    <div class="vbody">
+      <div class="vparty">
+        <div><span class="vl">Billed to</span><b>${esc(c ? c.name : 'Walk-in customer')}</b>${c?.address ? `<span>${esc(c.address)}</span>` : ''}</div>
+        <div class="right"><span class="vl">Payment</span><span class="vpill">${PAY_ICON[s.method] || ''} ${esc(s.method)}</span><span class="vstat ${cls}">${stt}</span></div>
+      </div>
+      <table class="vitems"><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Amount</th></tr></thead><tbody>
+      ${(s.items || []).map(i => `<tr><td><b>${esc(i.name)}</b>${i.pkg ? `<div><span class="vchip">${esc(i.pkg)}</span></div>` : ''}${(i.serials || []).length ? `<div class="vsn">S/N ${esc(i.serials.join(', '))}</div>` : ''}${n(i.warranty_months) ? `<div class="vwar">🛡 ${i.warranty_months}-month warranty · until ${fmtD(addMonths(s.date, i.warranty_months).toISOString().slice(0,10))}</div>` : ''}</td><td class="num">${n(i.qty)}</td><td class="num">${money(i.price)}</td><td class="num"><b>${money(n(i.qty) * n(i.price))}</b></td></tr>`).join('')}
+      </tbody></table>
+      <div class="vfoot">
+        <div class="vqr">${qr}${qr ? '<span>Receipt details</span>' : ''}</div>
+        <div class="vtot">
+          <div><span>Subtotal</span><span>${money(sub)}</span></div>
+          ${n(s.discount) ? `<div><span>Discount</span><span>−${money(s.discount)}</span></div>` : ''}
+          <div class="vgrand"><span>Total</span><span>${money(s.total)}</span></div>
+          <div><span>Paid</span><span>${money(s.paid)}</span></div>
+          ${bal > 0 ? `<div class="vdue"><span>Balance due</span><span>${money(bal)}</span></div>` : ''}
+        </div>
+      </div>
+      ${s.notes ? `<p class="vnote">${esc(s.notes)}</p>` : ''}
+    </div>
+    <div class="vthanks">${esc(st.receipt_note || 'Thank you for your business!')}</div></div>`;
+}
+function receiptText(s){
+  const c = s.customer_id ? byId('customers', s.customer_id) : null, st = S.settings, [stt] = statusOf(s.total, s.paid);
+  let t = `*${st.shop_name || 'Maal Energy'}* — Sales receipt\n${recNo('INV', s.no)} · ${whenOf(s)}\nCustomer: ${c ? c.name : 'Walk-in customer'}\n\n`;
+  (s.items || []).forEach(i => { t += `• ${n(i.qty)} × ${i.name} — ${money(n(i.qty) * n(i.price))}\n`; if((i.serials||[]).length) t += `   S/N ${i.serials.join(', ')}\n`; if(n(i.warranty_months)) t += `   Warranty ${i.warranty_months} months\n`; });
+  if(n(s.discount)) t += `Discount: −${money(s.discount)}\n`;
+  t += `\n*Total: ${money(s.total)}*\nPaid (${s.method}): ${money(s.paid)}\n`;
+  if(n(s.total) - n(s.paid) > 0) t += `*Balance due: ${money(n(s.total) - n(s.paid))}*\n`;
+  return t + `Status: ${stt}\n\n${st.receipt_note || ''}`;
+}
+function voucherButtons(printExpr, phone, text, textExpr){
+  return `<button class="btn sec" onclick="printHTML(${printExpr})">🖨️ Print</button>` +
+    (phone ? `<a class="btn wa" target="_blank" rel="noopener" href="${waLink(phone, text)}">Send on WhatsApp</a>` : `<button class="btn wa" onclick="copyText(${textExpr})">Copy for WhatsApp</button>`);
+}
+function showReceipt(id){
+  const s = byId('sales', id); if(!s) return;
+  const c = s.customer_id ? byId('customers', s.customer_id) : null;
+  modal('Sales receipt', receiptHTML(s), { extra: voucherButtons(`receiptHTML(byId('sales','${id}'))`, c?.phone, receiptText(s), `receiptText(byId('sales','${id}'))`) });
+}
+
+function paymentReceiptHTML(p){
+  const c = byId('customers', p.customer_id), st = S.settings;
+  const after = p.balance_after != null ? n(p.balance_after) : custBalance(p.customer_id);
+  const before = r2(after + n(p.amount));
+  const qr = qrSVG(`${st.shop_name || 'Maal Energy'}\nPayment ${recNo('PAY', p.no)}\nDate ${fmtD(p.date)}\nAmount ${money(p.amount)}\nBalance ${money(after)}`);
+  return `<div class="vch">${voucherHead('Payment receipt', recNo('PAY', p.no), whenOf(p))}
+    <div class="vbody">
+      <div class="vamt"><span>Amount received</span><b>${money(p.amount)}</b><div class="vpill">${PAY_ICON[p.method] || ''} ${esc(p.method)}${p.ref ? ' · Ref ' + esc(p.ref) : ''}</div></div>
+      <div class="vrows">
+        <div><span>Received from</span><b>${esc(c ? c.name : '—')}</b></div>
+        <div><span>Previous balance</span><span>${money(before)}</span></div>
+        <div><span>This payment</span><span class="green">−${money(p.amount)}</span></div>
+        <div class="strong"><span>Remaining balance</span><span class="${after > 0 ? 'red' : 'green'}">${after > 0 ? money(after) : 'Fully paid ✓'}</span></div>
+      </div>
+      ${p.note ? `<p class="vnote">${esc(p.note)}</p>` : ''}
+      <div class="vfoot" style="justify-content:center"><div class="vqr">${qr}${qr ? '<span>Payment details</span>' : ''}</div></div>
+    </div>
+    <div class="vthanks">Thank you for your payment.</div></div>`;
+}
+function paymentText(p){
+  const c = byId('customers', p.customer_id), st = S.settings;
+  const after = p.balance_after != null ? n(p.balance_after) : custBalance(p.customer_id);
+  return `*${st.shop_name || 'Maal Energy'}* — Payment receipt\n${recNo('PAY', p.no)} · ${whenOf(p)}\nReceived from: ${c ? c.name : ''}\n\n*Amount received: ${money(p.amount)}*\nMethod: ${p.method}${p.ref ? ' (Ref ' + p.ref + ')' : ''}\nRemaining balance: ${after > 0 ? money(after) : 'Fully paid ✓'}\n\nThank you for your payment.`;
+}
+function showPayment(id){
+  const p = byId('payments', id); if(!p) return;
+  const c = byId('customers', p.customer_id);
+  modal('Payment receipt', paymentReceiptHTML(p), { extra: voucherButtons(`paymentReceiptHTML(byId('payments','${id}'))`, c?.phone, paymentText(p), `paymentText(byId('payments','${id}'))`) });
+}
+function printHTML(html){ toast('🖨️ Printing works in the real app (this preview cannot print)'); }
+function copyText(t){
+  const done = () => toast('Copied — paste it into WhatsApp');
+  if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, () => fallbackCopy(t, done)); else fallbackCopy(t, done);
+}
+function fallbackCopy(t, cb){ const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = 0; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); cb(); } catch(e){ toast('Copy failed', true); } a.remove(); }
+
+/* =====================================================
+   3. SALES LIST
+   ===================================================== */
+let SALES_F = { m: '', q: '' };
+VIEWS.sales = () => {
+  if(!SALES_F.m) SALES_F.m = monthStr();
+  const q = SALES_F.q.toLowerCase();
+  const list = S.sales.filter(s => (SALES_F.m === 'all' || (s.date || '').startsWith(SALES_F.m)) && (!q || String(s.no).includes(q) || custName(s.customer_id).toLowerCase().includes(q) || (s.items || []).some(i => (i.name || '').toLowerCase().includes(q) || (i.serials || []).join(' ').toLowerCase().includes(q))));
+  return `
+  <div class="pagehead"><h2>🧾 Sales</h2><div class="toolbar">
+    <input class="inp" type="month" value="${SALES_F.m === 'all' ? '' : SALES_F.m}" onchange="SALES_F.m=this.value||'all';render()" style="width:auto">
+    <input class="inp" placeholder="🔍 Receipt, customer, serial…" value="${esc(SALES_F.q)}" onchange="SALES_F.q=this.value;render()" style="width:200px">
+    <button class="btn or" onclick="go('pos')">+ New sale</button></div></div>
+  <div class="stats"><div class="stat b"><div class="l">Total sales</div><div class="v">${money(sum(list,'total'))}</div><div class="s">${list.length} sales</div></div><div class="stat g"><div class="l">Gross profit</div><div class="v">${money(sum(list, saleProfit))}</div></div><div class="stat r"><div class="l">Unpaid (credit)</div><div class="v">${money(sum(list, s => n(s.total) - n(s.paid)))}</div></div></div>
+  <div class="tablewrap"><table class="t"><thead><tr><th>#</th><th>Date</th><th>Customer</th><th class="hm">Items</th><th class="num">Total</th><th class="num hm">Paid</th><th></th></tr></thead><tbody>
+  ${list.map(s => `<tr><td>${s.no}</td><td>${fmtD(s.date)}</td><td>${esc(custName(s.customer_id))}<div class="sub">${esc(s.method)}</div></td><td class="hm sub">${esc((s.items || []).map(i => n(i.qty) + '× ' + i.name).join(', ').slice(0, 70))}</td><td class="num"><b>${money(s.total)}</b>${n(s.total) - n(s.paid) > 0 ? `<div class="sub red">due ${money(n(s.total) - n(s.paid))}</div>` : ''}</td><td class="num hm">${money(s.paid)}</td><td class="act"><button class="icon-btn" title="Receipt" onclick="showReceipt('${s.id}')">🧾</button><button class="icon-btn" title="Delete" onclick="deleteSale('${s.id}')">🗑️</button></td></tr>`).join('') || '<tr><td colspan="7" class="empty">No sales found</td></tr>'}
+  </tbody></table></div>`;
+};
+function deleteSale(id){
+  const s = byId('sales', id);
+  confirmBox(`Delete receipt <b>#${s.no}</b> (${money(s.total)})?<br><span class="sub">The items will be returned to stock.</span>`, async () => {
+    loading(true);
+    for(const i of (s.items || [])) if(i.product_id && byId('products', i.product_id)) await changeStock(i.product_id, n(i.qty));
+    for(const j of S.jobs.filter(j => j.sale_id === id)) await del('jobs', j.id);
+    await del('sales', id); loading(false); render(); toast('Receipt deleted');
+  });
+}
+
+/* =====================================================
+   4. STOCK
+   ===================================================== */
+let STOCK_F = { q: '', cat: '', low: false };
+const PROD_F = [
+  { k:'name', l:'Product name', req:true, full:true, ph:'e.g. Jinko solar panel' },
+  { k:'category', l:'Category', type:'select', opts:CATS },
+  { k:'brand', l:'Brand', ph:'Jinko, Felicity, Growatt…' },
+  { k:'spec', l:'Size / spec', ph:'550W · 200Ah · 5kVA · 6mm' },
+  { k:'unit', l:'Unit', def:'pcs', ph:'pcs, metre, roll' },
+  { k:'cost', l:'Cost price ($)', type:'number' },
+  { k:'price', l:'Selling price ($)', type:'number', req:true },
+  { k:'qty', l:'Quantity in stock', type:'number', hint:'Opening stock' },
+  { k:'min_qty', l:'Low-stock alert at', type:'number', def:2 },
+  { k:'warranty_months', l:'Warranty (months)', type:'number', def:0 },
+  { k:'has_serial', l:'Has a serial number', type:'check', hint:'Panels, batteries, inverters' }
+];
+VIEWS.stock = () => {
+  const q = STOCK_F.q.toLowerCase();
+  const list = S.products.filter(p => (!STOCK_F.cat || p.category === STOCK_F.cat) && (!STOCK_F.low || n(p.qty) <= n(p.min_qty)) && (!q || (p.name + ' ' + (p.brand||'') + ' ' + (p.spec||'')).toLowerCase().includes(q))).sort((a, b) => (a.category||'').localeCompare(b.category||'') || a.name.localeCompare(b.name));
+  return `
+  <div class="pagehead"><h2>📦 Stock</h2><div class="toolbar"><button class="btn" onclick="editProduct()">+ New product</button></div></div>
+  <div class="stats"><div class="stat b"><div class="l">Products</div><div class="v">${S.products.length}</div></div><div class="stat o"><div class="l">Stock value (cost)</div><div class="v">${money(sum(S.products, p => n(p.cost) * Math.max(0, n(p.qty))))}</div></div><div class="stat g"><div class="l">Stock value (selling)</div><div class="v">${money(sum(S.products, p => n(p.price) * Math.max(0, n(p.qty))))}</div></div><div class="stat r"><div class="l">Low stock</div><div class="v">${S.products.filter(p => n(p.qty) <= n(p.min_qty)).length}</div></div></div>
+  <div class="toolbar" style="margin-bottom:12px">
+    <input class="inp" placeholder="🔍 Search…" value="${esc(STOCK_F.q)}" onchange="STOCK_F.q=this.value;render()" style="flex:1;min-width:160px">
+    <select class="inp" style="width:auto" onchange="STOCK_F.cat=this.value;render()"><option value="">All categories</option>${opts(CATS, STOCK_F.cat)}</select>
+    <label class="tab ${STOCK_F.low ? 'on' : ''}" onclick="STOCK_F.low=!STOCK_F.low;render()">⚠️ Low stock only</label>
+  </div>
+  <div class="tablewrap"><table class="t"><thead><tr><th>Product</th><th class="hm">Category</th><th class="num">In stock</th><th class="num hm">Cost</th><th class="num">Price</th><th class="hm">Warranty</th><th></th></tr></thead><tbody>
+  ${list.map(p => `<tr><td><b>${esc(p.name)}</b><div class="sub">${esc([p.brand, p.spec].filter(Boolean).join(' · '))}${p.has_serial ? ' · 🔢' : ''}</div></td><td class="hm">${esc(p.category)}</td><td class="num"><span class="badge ${n(p.qty) <= 0 ? 'err' : n(p.qty) <= n(p.min_qty) ? 'warn' : 'ok'}">${n(p.qty)} ${esc(p.unit || '')}</span></td><td class="num hm">${money(p.cost)}</td><td class="num"><b>${money(p.price)}</b></td><td class="hm">${n(p.warranty_months) ? p.warranty_months + ' months' : '—'}</td><td class="act"><button class="icon-btn" title="Adjust quantity" onclick="adjustStock('${p.id}')">±</button><button class="icon-btn" title="Edit" onclick="editProduct('${p.id}')">✏️</button><button class="icon-btn" title="Delete" onclick="deleteProduct('${p.id}')">🗑️</button></td></tr>`).join('') || '<tr><td colspan="7" class="empty">No products found. Tap "+ New product".</td></tr>'}
+  </tbody></table></div>`;
+};
+function editProduct(id){
+  const p = id ? byId('products', id) : {};
+  modal(id ? 'Edit product' : 'New product', formHTML(PROD_F, p), { onSave: () => guard(async () => {
+    const o = readForm(PROD_F);
+    if(id) await upd('products', id, o); else await ins('products', o);
+    render(); toast('✅ Saved');
+  }) });
+}
+function adjustStock(id){
+  const p = byId('products', id);
+  const F = [{ k:'delta', l:'Add (+) or remove (−)', type:'number', req:true, ph:'e.g. 10 or -2' }, { k:'why', l:'Reason', ph:'Stock count, damaged, lost…' }];
+  modal('Adjust quantity: ' + p.name, `<p class="sub" style="margin-top:0">Currently in stock: <b>${n(p.qty)} ${esc(p.unit||'')}</b>. For new stock bought from a supplier, use <a href="#buy" onclick="closeModal()">Purchases</a> so the supplier balance is tracked.</p>` + formHTML(F),
+    { onSave: () => guard(async () => { const o = readForm(F); if(!o.delta) return false; await changeStock(id, o.delta); render(); toast('✅ Quantity updated'); }) });
+}
+function deleteProduct(id){
+  const p = byId('products', id);
+  confirmBox(`Delete <b>${esc(p.name)}</b>?<br><span class="sub">Old receipts will still show the product name.</span>`, async () => { await del('products', id); render(); });
+}
+
+/* =====================================================
+   5. PACKAGES
+   ===================================================== */
+let PKG_ITEMS = [];
+const PKG_F = [
+  { k:'name', l:'Package name', req:true, full:true, ph:'e.g. Small home 1kW' },
+  { k:'price', l:'Package price ($)', type:'number', req:true },
+  { k:'install_fee', l:'Installation fee ($)', type:'number' },
+  { k:'panel_w', l:'Total panel power (W)', type:'number', hint:'Used by the load calculator' },
+  { k:'battery_wh', l:'Battery (Wh)', type:'number', hint:'e.g. 12V × 200Ah = 2400' },
+  { k:'inverter_w', l:'Inverter (W)', type:'number' },
+  { k:'description', l:'Description', type:'textarea', full:true, ph:'What it can run: 6 lights, TV, small fridge…' }
+];
+VIEWS.pkgs = () => `
+  <div class="pagehead"><h2>🎁 Packages</h2><button class="btn" onclick="editPackage()">+ New package</button></div>
+  <p class="sub" style="margin-top:-6px">A package is sold in one tap, and every item in it is taken out of stock automatically.</p>
+  <div class="grid2">${S.packages.map(k => {
+    const items = (k.items || []).map(i => ({ p: byId('products', i.product_id), qty: n(i.qty) }));
+    const cost = sum(items, i => n(i.p?.cost) * i.qty);
+    const can = items.length ? Math.min(...items.map(i => i.p ? Math.floor(n(i.p.qty) / (i.qty || 1)) : 0)) : 0;
+    return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${esc(k.name)}</h3><div><button class="icon-btn" onclick="editPackage('${k.id}')">✏️</button><button class="icon-btn" onclick="deletePackage('${k.id}')">🗑️</button></div></div>
+      ${k.description ? `<p class="sub" style="margin-top:0">${esc(k.description)}</p>` : ''}
+      <div class="list">${items.map(i => `<div class="row"><span>${i.qty} × ${esc(i.p ? i.p.name + ' ' + (i.p.spec||'') : '(deleted product)')}</span><span class="sub">${money(n(i.p?.price) * i.qty)}</span></div>`).join('')}</div>
+      <div class="totals" style="margin-top:8px"><div class="row"><span>Price</span><b class="orange" style="font-size:19px">${money(k.price)}</b></div><div class="row sub"><span>Cost ${money(cost)} · profit ${money(n(k.price) - cost)}</span><span>${n(k.install_fee) ? '+ installation ' + money(k.install_fee) : ''}</span></div></div>
+      <div class="toolbar" style="margin-top:8px;justify-content:space-between"><span class="badge ${can > 0 ? 'ok' : 'err'}">Can build: ${can}</span><span class="sub">${[k.panel_w && k.panel_w + 'W panels', k.battery_wh && k.battery_wh + 'Wh', k.inverter_w && k.inverter_w + 'W inverter'].filter(Boolean).join(' · ')}</span></div>
+      <button class="btn or block" style="margin-top:10px" onclick="addPackage('${k.id}');go('pos')">🛒 Sell</button></div>`;
+  }).join('') || '<div class="card empty">No packages yet. Create one, e.g. "Small home 1kW".</div>'}</div>`;
+function pkgItemsHTML(){
+  const prods = S.products.slice().sort((a, b) => a.name.localeCompare(b.name)).map(p => [p.id, p.name + (p.spec ? ' ' + p.spec : '') + ' — ' + money(p.price)]);
+  return PKG_ITEMS.map((it, i) => `<div class="toolbar" style="margin-bottom:6px"><select class="inp" style="flex:1" onchange="PKG_ITEMS[${i}].product_id=this.value;drawPkgItems()"><option value="">— Choose product —</option>${opts(prods, it.product_id)}</select><input class="inp" style="width:70px" value="${it.qty}" inputmode="decimal" onchange="PKG_ITEMS[${i}].qty=n(this.value);drawPkgItems()"><button class="icon-btn" onclick="PKG_ITEMS.splice(${i},1);drawPkgItems()">✕</button></div>`).join('') +
+    `<button class="btn sec sm" onclick="PKG_ITEMS.push({product_id:'',qty:1});drawPkgItems()">+ Add item</button> <span class="sub" style="margin-left:8px">Items at full price: <b>${money(sum(PKG_ITEMS, i => n(byId('products', i.product_id)?.price) * n(i.qty)))}</b></span>`;
+}
+function drawPkgItems(){ $('pkgItems').innerHTML = pkgItemsHTML(); }
+function editPackage(id){
+  const k = id ? byId('packages', id) : {};
+  PKG_ITEMS = (k.items || []).map(i => ({ ...i })); if(!PKG_ITEMS.length) PKG_ITEMS.push({ product_id: '', qty: 1 });
+  modal(id ? 'Edit package' : 'New package', formHTML(PKG_F, k) + '<div class="field"><label>Items in this package</label><div id="pkgItems"></div></div>', { wide: true, onSave: () => guard(async () => {
+    const o = readForm(PKG_F);
+    o.items = PKG_ITEMS.filter(i => i.product_id && n(i.qty) > 0).map(i => ({ product_id: i.product_id, qty: n(i.qty) }));
+    if(!o.items.length){ toast('Add at least one item', true); return false; }
+    if(id) await upd('packages', id, o); else await ins('packages', o);
+    render(); toast('✅ Package saved');
+  }) });
+  drawPkgItems();
+}
+function deletePackage(id){ confirmBox(`Delete the package <b>${esc(byId('packages', id).name)}</b>?`, async () => { await del('packages', id); render(); }); }
+
+/* =====================================================
+   6. CUSTOMERS & DEBT
+   ===================================================== */
+let CUST_F = { q: '', debt: false };
+const CUS_F = [
+  { k:'name', l:'Name', req:true },
+  { k:'phone', l:'Phone', type:'tel', ph:'063…' },
+  { k:'address', l:'Address / location', full:true },
+  { k:'notes', l:'Notes', type:'textarea', full:true }
+];
+VIEWS.cust = () => {
+  const q = CUST_F.q.toLowerCase();
+  const list = S.customers.map(c => ({ ...c, bal: custBalance(c.id) })).filter(c => (!CUST_F.debt || c.bal > 0) && (!q || (c.name + ' ' + (c.phone||'')).toLowerCase().includes(q))).sort((a, b) => b.bal - a.bal || a.name.localeCompare(b.name));
+  return `
+  <div class="pagehead"><h2>👥 Customers</h2><button class="btn" onclick="editCustomer()">+ New customer</button></div>
+  <div class="stats"><div class="stat b"><div class="l">Customers</div><div class="v">${S.customers.length}</div></div><div class="stat r"><div class="l">Total owed to you</div><div class="v">${money(sum(S.customers, c => Math.max(0, custBalance(c.id))))}</div><div class="s">${S.customers.filter(c => custBalance(c.id) > 0).length} customers</div></div></div>
+  <div class="toolbar" style="margin-bottom:12px"><input class="inp" placeholder="🔍 Name or phone…" value="${esc(CUST_F.q)}" onchange="CUST_F.q=this.value;render()" style="flex:1"><label class="tab ${CUST_F.debt ? 'on' : ''}" onclick="CUST_F.debt=!CUST_F.debt;render()">With debt only</label></div>
+  <div class="tablewrap"><table class="t"><thead><tr><th>Name</th><th class="hm">Phone</th><th class="num">Balance</th><th></th></tr></thead><tbody>
+  ${list.map(c => `<tr><td><a href="#" onclick="showCustomer('${c.id}');return false"><b>${esc(c.name)}</b></a><div class="sub">${esc(c.address||'')}</div></td><td class="hm">${esc(c.phone||'')}</td><td class="num">${c.bal > 0 ? `<b class="red">${money(c.bal)}</b>` : c.bal < 0 ? `<span class="green">+${money(-c.bal)}</span>` : '—'}</td><td class="act">${c.bal > 0 ? `<button class="btn sm" onclick="receivePayment('${c.id}')">Receive payment</button>` : ''}<button class="icon-btn" onclick="showCustomer('${c.id}')">📄</button><button class="icon-btn" onclick="editCustomer('${c.id}')">✏️</button></td></tr>`).join('') || '<tr><td colspan="4" class="empty">No customers found</td></tr>'}
+  </tbody></table></div>`;
+};
+function editCustomer(id, fromPOS){
+  const c = id ? byId('customers', id) : {};
+  modal(id ? 'Edit customer' : 'New customer', formHTML(CUS_F, c), { onSave: () => guard(async () => {
+    const o = readForm(CUS_F);
+    if(id) await upd('customers', id, o);
+    else { const r = await ins('customers', o); if(fromPOS) POS.customer_id = r.id; }
+    if(fromPOS) drawCart(); else render();
+    toast('✅ Saved');
+  }) });
+}
+function showCustomer(id){
+  const c = byId('customers', id), bal = custBalance(id);
+  const sales = S.sales.filter(s => s.customer_id === id), pays = S.payments.filter(p => p.customer_id === id);
+  const msg = `Hello ${c.name}, this is a reminder from ${S.settings.shop_name || 'Maal Energy'}: your outstanding balance is ${money(bal)}. Please contact us. Thank you.`;
+  modal(c.name, `
+    <div class="stats"><div class="stat r"><div class="l">Balance due</div><div class="v">${money(bal)}</div></div><div class="stat b"><div class="l">Total purchases</div><div class="v">${money(sum(sales,'total'))}</div><div class="s">${sales.length} sales</div></div></div>
+    <p class="sub" style="margin-top:0">📞 ${esc(c.phone || '—')} · 📍 ${esc(c.address || '—')}${c.notes ? '<br>' + esc(c.notes) : ''}</p>
+    <h4 style="margin:10px 0 4px">Sales</h4><div class="list">${sales.map(s => `<div class="row"><span>#${s.no} · ${fmtD(s.date)}</span><span>${money(s.total)} ${n(s.total) - n(s.paid) > 0 ? `<span class="sub red">(due ${money(n(s.total) - n(s.paid))})</span>` : ''} <button class="icon-btn" onclick="showReceipt('${s.id}')">🧾</button></span></div>`).join('') || '<div class="sub">—</div>'}</div>
+    <h4 style="margin:14px 0 4px">Payments received</h4><div class="list">${pays.map(p => `<div class="row"><span>${fmtD(p.date)} · ${esc(p.method)} ${esc(p.note || '')}</span><span class="green">${money(p.amount)} <button class="icon-btn" title="Receipt" onclick="showPayment('${p.id}')">🧾</button><button class="icon-btn" onclick="deletePayment('${p.id}','${id}')">🗑️</button></span></div>`).join('') || '<div class="sub">—</div>'}</div>`,
+    { wide: true, extra: (bal > 0 && c.phone ? `<a class="btn wa" target="_blank" rel="noopener" href="${waLink(c.phone, msg)}">WhatsApp reminder</a>` : '') + (bal > 0 ? `<button class="btn" onclick="receivePayment('${id}')">Receive payment</button>` : '') });
+}
+let RP = {};
+function receivePayment(cid){
+  const bal = custBalance(cid);
+  RP = { cid, amount: bal > 0 ? bal : 0, method: 'Cash', ref: '', date: today(), note: '' };
+  modal('Receive payment', '<div id="rpBox"></div>', { onSave: savePayment, saveText: '✓ Confirm payment' });
+  drawRP();
+}
+function drawRP(){
+  const c = byId('customers', RP.cid), bal = custBalance(RP.cid);
+  const initials = (c.name || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  const quick = [['Full balance', bal], ['Half', r2(bal / 2)], ['$50', 50], ['$100', 100], ['$200', 200]].filter(([, v], i) => v > 0 && (i < 2 || v < bal));
+  $('rpBox').innerHTML = `
+    <div class="rpcust"><div class="av">${esc(initials)}</div><div><b>${esc(c.name)}</b><div class="sub">${c.address ? esc(c.address) : 'Customer'}</div></div><div class="right"><span class="sub">Balance due</span><b class="red">${money(bal)}</b></div></div>
+    <label class="rplabel" for="rpAmt">Amount</label>
+    <div class="rpamt"><span>$</span><input id="rpAmt" inputmode="decimal" value="${RP.amount}" oninput="RP.amount=n(this.value);drawRPAfter()"></div>
+    <div class="chips">${quick.map(([l, v]) => `<button type="button" class="chip ${n(RP.amount) === v ? 'on' : ''}" onclick="RP.amount=${v};drawRP()">${l}${l.startsWith('$') ? '' : ' · ' + money(v)}</button>`).join('')}</div>
+    <label class="rplabel">Payment method</label>
+    <div class="seg">${METHODS.map(m => `<button type="button" class="${RP.method === m ? 'on' : ''}" onclick="RP.method='${m}';drawRP()"><span>${PAY_ICON[m] || ''}</span>${m}</button>`).join('')}</div>
+    ${RP.method !== 'Cash' ? `<div class="field"><label for="rpRef">Transaction ID / reference</label><input id="rpRef" value="${esc(RP.ref)}" oninput="RP.ref=this.value" placeholder="${RP.method === 'Bank' ? 'Bank reference' : RP.method + ' transaction ID'}"></div>` : ''}
+    <div class="fgrid"><div class="field"><label for="rpDate">Date</label><input id="rpDate" type="date" value="${RP.date}" onchange="RP.date=this.value"></div><div class="field"><label for="rpNote">Note</label><input id="rpNote" value="${esc(RP.note)}" oninput="RP.note=this.value" placeholder="Optional"></div></div>
+    <div class="rpafter" id="rpAfter"></div>`;
+  drawRPAfter();
+}
+function drawRPAfter(){
+  const bal = custBalance(RP.cid), after = r2(bal - n(RP.amount)), el = $('rpAfter'); if(!el) return;
+  if(n(RP.amount) <= 0){ el.className = 'rpafter bad'; el.innerHTML = 'Enter the amount received'; }
+  else if(after < 0){ el.className = 'rpafter bad'; el.innerHTML = `⚠️ This is ${money(-after)} more than the balance due`; }
+  else if(after === 0){ el.className = 'rpafter ok'; el.innerHTML = '✅ The balance will be <b>fully paid</b>'; }
+  else { el.className = 'rpafter'; el.innerHTML = `Remaining after this payment: <b>${money(after)}</b>`; }
+}
+async function savePayment(){
+  const bal = custBalance(RP.cid), amt = r2(RP.amount);
+  if(amt <= 0){ toast('Enter the amount received', true); return false; }
+  if(amt > bal){ toast('The amount is more than the balance due', true); return false; }
+  loading(true);
+  const p = await ins('payments', { customer_id: RP.cid, amount: amt, method: RP.method, ref: RP.method === 'Cash' ? '' : RP.ref.trim(), date: RP.date || today(), note: RP.note.trim(), balance_after: r2(bal - amt) });
+  loading(false); render(); toast('✅ Payment of ' + money(amt) + ' recorded');
+  setTimeout(() => showPayment(p.id), 60);
+}
+function deletePayment(pid, cid){ confirmBox('Delete this payment?', async () => { await del('payments', pid); render(); setTimeout(() => showCustomer(cid), 50); }); }
+
+/* =====================================================
+   7. LOAD CALCULATOR
+   ===================================================== */
+const APPLIANCES = [['LED light',10],['Fan',50],['TV',80],['Fridge',150],['Freezer',200],['Laptop',60],['Desktop computer',150],['Phone charger',10],['Router / WiFi',15],['Water pump',750],['Blender',400],['Iron',1000],['Washing machine',500],['Air conditioner',1200],['CCTV camera',10],['Speaker / radio',20]];
+let CALC = { rows: [{ name:'LED light', w:10, qty:6, h:6 }, { name:'TV', w:80, qty:1, h:5 }, { name:'Phone charger', w:10, qty:3, h:3 }], sun: 5.5, volt: 24, night: 60, days: 1, type: 'lith', cust: '' };
+function calcResult(){
+  const rows = CALC.rows.filter(r => n(r.w) > 0 && n(r.qty) > 0);
+  const loadW = sum(rows, r => n(r.w) * n(r.qty));
+  const dailyWh = sum(rows, r => n(r.w) * n(r.qty) * n(r.h));
+  const panelW = Math.ceil(dailyWh / Math.max(1, n(CALC.sun)) * 1.3 / 50) * 50;
+  const dod = CALC.type === 'lith' ? 0.9 : 0.5;
+  const battWh = Math.ceil(dailyWh * n(CALC.night) / 100 * Math.max(1, n(CALC.days)) / dod / 100) * 100;
+  const battAh = Math.ceil(battWh / n(CALC.volt));
+  const sizes = [300,500,1000,1500,2000,3000,3500,4000,5000,6000,8000,10000,12000];
+  const hasMotor = rows.some(r => /fridge|freezer|pump|washing|air|blender/i.test(r.name));
+  const invNeed = loadW * (hasMotor ? 1.5 : 1.25);
+  const invW = sizes.find(s => s >= invNeed) || Math.ceil(invNeed / 1000) * 1000;
+  return { loadW, dailyWh, panelW, battWh, battAh, invW, hasMotor };
+}
+VIEWS.calc = () => `
+  <div class="pagehead"><h2>🔆 Load calculator</h2></div>
+  <p class="sub" style="margin-top:-6px">Enter the customer's appliances. The app suggests the system size and the packages that fit.</p>
+  <div class="grid2">
+    <div class="card"><h3>Appliances</h3><div id="calcRows"></div>
+      <div class="toolbar" style="margin-top:8px"><select class="inp" style="flex:1" id="calcAdd"><option value="">+ Add appliance…</option>${opts(APPLIANCES.map(a => [a[0], a[0] + ' (' + a[1] + 'W)']))}<option value="__o">Other…</option></select><button class="btn sec sm" onclick="calcAddRow()">Add</button></div>
+      <div class="fgrid" style="margin-top:14px">
+        <div class="field"><label>Peak sun hours per day</label><input value="${CALC.sun}" inputmode="decimal" onchange="CALC.sun=n(this.value);drawCalc()"><div class="hint">Somaliland: 5–6 hours</div></div>
+        <div class="field"><label>Night-time use (%)</label><input value="${CALC.night}" inputmode="decimal" onchange="CALC.night=n(this.value);drawCalc()"><div class="hint">Share of daily use taken from the battery</div></div>
+        <div class="field"><label>System voltage</label><select onchange="CALC.volt=n(this.value);drawCalc()">${opts([[12,'12V'],[24,'24V'],[48,'48V']], CALC.volt)}</select></div>
+        <div class="field"><label>Battery type</label><select onchange="CALC.type=this.value;drawCalc()">${opts([['lith','Lithium (90% usable)'],['lead','Gel / lead-acid (50% usable)']], CALC.type)}</select></div>
+        <div class="field"><label>Backup days (cloudy)</label><input value="${CALC.days}" inputmode="decimal" onchange="CALC.days=n(this.value);drawCalc()"></div>
+        <div class="field"><label>Customer name (optional)</label><input value="${esc(CALC.cust)}" oninput="CALC.cust=this.value"></div>
+      </div>
+    </div>
+    <div id="calcOut"></div>
+  </div>`;
+AFTER.calc = () => drawCalc();
+function calcAddRow(){
+  const v = $('calcAdd').value; if(!v) return;
+  if(v === '__o') CALC.rows.push({ name: 'Appliance', w: 100, qty: 1, h: 2 });
+  else { const a = APPLIANCES.find(x => x[0] === v); CALC.rows.push({ name: a[0], w: a[1], qty: 1, h: 4 }); }
+  drawCalc();
+}
+function drawCalc(){
+  $('calcRows').innerHTML = `<table class="t" style="font-size:13.5px"><thead><tr><th>Appliance</th><th>Watts</th><th>Qty</th><th>Hours/day</th><th></th></tr></thead><tbody>${CALC.rows.map((r, i) => `<tr><td><input class="inp" style="padding:6px" value="${esc(r.name)}" onchange="CALC.rows[${i}].name=this.value;drawCalc()"></td><td><input class="inp" style="padding:6px;width:64px" value="${r.w}" inputmode="decimal" onchange="CALC.rows[${i}].w=n(this.value);drawCalc()"></td><td><input class="inp" style="padding:6px;width:52px" value="${r.qty}" inputmode="decimal" onchange="CALC.rows[${i}].qty=n(this.value);drawCalc()"></td><td><input class="inp" style="padding:6px;width:52px" value="${r.h}" inputmode="decimal" onchange="CALC.rows[${i}].h=n(this.value);drawCalc()"></td><td><button class="icon-btn" onclick="CALC.rows.splice(${i},1);drawCalc()">✕</button></td></tr>`).join('')}</tbody></table>`;
+  const R = calcResult();
+  const panels = S.products.filter(p => p.category === 'Panel' && wattsOf(p) > 0).sort((a, b) => wattsOf(b) - wattsOf(a));
+  const pnl = panels[0];
+  const match = S.packages.filter(k => n(k.panel_w) && n(k.panel_w) >= R.panelW * 0.9 && (!n(k.battery_wh) || n(k.battery_wh) >= R.battWh * 0.9) && (!n(k.inverter_w) || n(k.inverter_w) >= R.invW * 0.9)).sort((a, b) => n(a.price) - n(b.price)).slice(0, 3);
+  $('calcOut').innerHTML = `<div class="card"><h3>Result</h3>
+    <div class="stats" style="grid-template-columns:1fr 1fr">
+      <div class="stat o"><div class="l">Solar panels needed</div><div class="v">${R.panelW} W</div>${pnl ? `<div class="s">≈ ${Math.ceil(R.panelW / wattsOf(pnl))} × ${esc(pnl.name)} ${wattsOf(pnl)}W</div>` : ''}</div>
+      <div class="stat b"><div class="l">Battery</div><div class="v">${R.battWh} Wh</div><div class="s">≈ ${R.battAh} Ah @ ${CALC.volt}V</div></div>
+      <div class="stat g"><div class="l">Inverter</div><div class="v">${R.invW >= 1000 ? (R.invW / 1000) + ' kW' : R.invW + ' W'}</div><div class="s">peak load ${R.loadW}W</div></div>
+      <div class="stat"><div class="l">Daily use</div><div class="v">${(R.dailyWh / 1000).toFixed(2)} kWh</div></div>
+    </div>
+    ${R.hasMotor ? '<p class="hint">⚠️ Motor appliances (fridge, pump, etc.) are included, so the inverter has extra headroom for start-up surges.</p>' : ''}
+    <h4 style="margin:12px 0 6px">Matching packages</h4>
+    ${match.map(k => `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #eef2f8"><span><b>${esc(k.name)}</b><br><span class="sub">${k.panel_w}W · ${k.battery_wh || '—'}Wh · ${k.inverter_w || '—'}W</span></span><span><b class="orange">${money(k.price)}</b> <button class="btn or sm" onclick="addPackage('${k.id}');go('pos')">Sell</button></span></div>`).join('') || '<p class="sub">No matching package. Create one in <a href="#pkgs">Packages</a> and fill in the panel W, battery Wh and inverter W.</p>'}
+    <button class="btn wa block" style="margin-top:12px" onclick="copyText(calcText())">📋 Copy quote (WhatsApp)</button></div>`;
+}
+function calcText(){
+  const R = calcResult();
+  return `*${S.settings.shop_name || 'Maal Energy'} — Solar system estimate*${CALC.cust ? '\nCustomer: ' + CALC.cust : ''}\n\n` + CALC.rows.map(r => `• ${r.qty} × ${r.name} (${r.w}W, ${r.h} h/day)`).join('\n') +
+    `\n\nDaily use: ${(R.dailyWh / 1000).toFixed(2)} kWh\nSolar panels: ${R.panelW} W\nBattery: ${R.battWh} Wh (≈${R.battAh}Ah @ ${CALC.volt}V)\nInverter: ${R.invW} W\n\n📞 ${S.settings.phone || ''}`;
+}
+
+/* =====================================================
+   8. INSTALLATIONS
+   ===================================================== */
+let JOB_F = 'open';
+const JOBF = () => [
+  { k:'customer_id', l:'Customer', type:'select', nullable:true, opts: [['', '— Choose —'], ...S.customers.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c => [c.id, c.name])] },
+  { k:'date', l:'Date', type:'date', def: today() },
+  { k:'location', l:'Location', full:true },
+  { k:'technician', l:'Technician' },
+  { k:'fee', l:'Installation fee ($)', type:'number' },
+  { k:'status', l:'Status', type:'select', opts: JOB_ST },
+  { k:'notes', l:'Notes / materials used', type:'textarea', full:true }
+];
+VIEWS.jobs = () => {
+  const list = S.jobs.filter(j => JOB_F === 'all' || (JOB_F === 'open' ? j.status !== 'Done' : j.status === 'Done')).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  return `
+  <div class="pagehead"><h2>🔧 Installations</h2><button class="btn" onclick="editJob()">+ New installation</button></div>
+  <div class="tabs">${[['open','Open'],['done','Done'],['all','All']].map(([k, l]) => `<span class="tab ${JOB_F === k ? 'on' : ''}" onclick="JOB_F='${k}';render()">${l}</span>`).join('')}</div>
+  <div class="tablewrap"><table class="t"><thead><tr><th>Date</th><th>Customer</th><th class="hm">Location</th><th class="hm">Technician</th><th class="num">Fee</th><th>Status</th><th></th></tr></thead><tbody>
+  ${list.map(j => { const c = j.customer_id ? byId('customers', j.customer_id) : null; return `<tr><td>${fmtD(j.date)}</td><td>${esc(custName(j.customer_id))}${c?.phone ? `<div class="sub">${esc(c.phone)}</div>` : ''}</td><td class="hm">${esc(j.location || '')}</td><td class="hm">${esc(j.technician || '')}</td><td class="num">${money(j.fee)}</td><td><select class="inp" style="padding:5px 8px;width:auto" onchange="setJobStatus('${j.id}',this.value)">${opts(JOB_ST, j.status)}</select></td><td class="act"><button class="icon-btn" onclick="editJob('${j.id}')">✏️</button><button class="icon-btn" onclick="deleteJob('${j.id}')">🗑️</button></td></tr>`; }).join('') || '<tr><td colspan="7" class="empty">No installations</td></tr>'}
+  </tbody></table></div>
+  <p class="hint">Installations added during a sale appear here automatically. Service-only jobs (no sale) can be added here; their fee counts in Reports once marked Done.</p>`;
+};
+function editJob(id){
+  const j = id ? byId('jobs', id) : {}, F = JOBF();
+  modal(id ? 'Edit installation' : 'New installation', formHTML(F, j), { onSave: () => guard(async () => { const o = readForm(F); if(id) await upd('jobs', id, o); else await ins('jobs', o); render(); toast('✅ Saved'); }) });
+}
+async function setJobStatus(id, st){ try { await upd('jobs', id, { status: st }); toast('Status: ' + st); render(); } catch(e){ fail(e); } }
+function deleteJob(id){ confirmBox('Delete this installation?', async () => { await del('jobs', id); render(); }); }
+
+/* =====================================================
+   9. WARRANTY
+   ===================================================== */
+let WARR_Q = '';
+const CLAIMF = () => [
+  { k:'serial', l:'Serial number' },
+  { k:'product_name', l:'Product' },
+  { k:'customer_id', l:'Customer', type:'select', nullable:true, opts: [['', '— Choose —'], ...S.customers.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c => [c.id, c.name])] },
+  { k:'date', l:'Date', type:'date', def: today() },
+  { k:'issue', l:'Problem', type:'textarea', full:true, req:true },
+  { k:'status', l:'Status', type:'select', opts: CLAIM_ST },
+  { k:'resolution', l:'Resolution', full:true }
+];
+VIEWS.warr = () => {
+  const all = allSerials(), q = WARR_Q.trim().toLowerCase();
+  const found = q ? all.filter(x => x.serial.toLowerCase().includes(q) || x.product.toLowerCase().includes(q) || custName(x.customer_id).toLowerCase().includes(q)) : [];
+  const active = all.filter(x => x.left != null && x.left >= 0).sort((a, b) => a.left - b.left);
+  return `
+  <div class="pagehead"><h2>🛡️ Warranty</h2><button class="btn" onclick="editClaim()">+ New claim</button></div>
+  <div class="card"><h3>🔍 Look up a serial number</h3>
+    <div class="toolbar"><input class="inp" id="wq" placeholder="Serial number, customer or product…" value="${esc(WARR_Q)}" onkeydown="if(event.key==='Enter'){WARR_Q=this.value;render()}" style="flex:1"><button class="btn" onclick="WARR_Q=$('wq').value;render()">Search</button></div>
+    ${q ? (found.length ? found.map(x => `<div class="card" style="margin:10px 0 0;background:#fafcff"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(x.product)}</b>${x.end ? (x.left >= 0 ? `<span class="badge ok">Under warranty: ${dayWord(x.left)} left</span>` : `<span class="badge err">Warranty expired</span>`) : '<span class="badge">No warranty</span>'}</div>
+      <div class="sub">SN: <b>${esc(x.serial)}</b> · Customer: ${esc(custName(x.customer_id))} · Sold ${fmtD(x.sale.date)} (receipt #${x.sale.no})${x.end ? ' · until ' + fmtD(x.end.toISOString().slice(0,10)) : ''}</div>
+      <div class="toolbar" style="margin-top:8px"><button class="btn sec sm" onclick="showReceipt('${x.sale.id}')">🧾 Receipt</button><button class="btn sm" onclick="editClaim(null,${esc(JSON.stringify({ serial: x.serial, product_name: x.product, customer_id: x.customer_id }))})">+ Claim</button></div></div>`).join('') : '<p class="sub">Serial number not found.</p>') : ''}
+  </div>
+  <div class="card"><h3>Claims</h3><div class="tablewrap" style="border:0"><table class="t"><thead><tr><th>Date</th><th>Product</th><th class="hm">Customer</th><th>Problem</th><th>Status</th><th></th></tr></thead><tbody>
+    ${S.claims.map(c => `<tr><td>${fmtD(c.date)}</td><td>${esc(c.product_name)}<div class="sub">${esc(c.serial)}</div></td><td class="hm">${esc(custName(c.customer_id))}</td><td>${esc(c.issue)}${c.resolution ? `<div class="sub">✔ ${esc(c.resolution)}</div>` : ''}</td><td><span class="badge ${c.status === 'Open' ? 'warn' : c.status === 'Rejected' ? 'err' : 'ok'}">${esc(c.status)}</span></td><td class="act"><button class="icon-btn" onclick="editClaim('${c.id}')">✏️</button><button class="icon-btn" onclick="deleteClaim('${c.id}')">🗑️</button></td></tr>`).join('') || '<tr><td colspan="6" class="empty">No claims</td></tr>'}
+  </tbody></table></div></div>
+  <div class="card"><h3>Active warranties (${active.length})</h3><div class="list">${active.slice(0, 50).map(x => `<div class="row"><span>${esc(x.product)}<br><span class="sub">${esc(x.serial)} · ${esc(custName(x.customer_id))}</span></span><span class="badge ${x.left <= 30 ? 'warn' : 'ok'}">${dayWord(x.left)}</span></div>`).join('') || '<div class="empty">Items sold with serial numbers will appear here</div>'}</div></div>`;
+};
+function editClaim(id, pre){
+  const c = id ? byId('claims', id) : (pre || {}), F = CLAIMF();
+  modal(id ? 'Edit claim' : 'New claim', formHTML(F, c), { onSave: () => guard(async () => { const o = readForm(F); if(id) await upd('claims', id, o); else await ins('claims', o); render(); toast('✅ Saved'); }) });
+}
+function deleteClaim(id){ confirmBox('Delete this claim?', async () => { await del('claims', id); render(); }); }
+
+/* =====================================================
+   10. PURCHASES & SUPPLIERS
+   ===================================================== */
+let BUY_TAB = 'pur', BUY_ITEMS = [];
+const SUPF = [{ k:'name', l:'Company / person name', req:true, full:true }, { k:'phone', l:'Phone' }, { k:'notes', l:'Notes' }];
+VIEWS.buy = () => `
+  <div class="pagehead"><h2>🚚 Purchases</h2><div class="toolbar"><button class="btn sec" onclick="editSupplier()">+ Supplier</button><button class="btn" onclick="newPurchase()">+ Stock received</button></div></div>
+  <div class="tabs"><span class="tab ${BUY_TAB === 'pur' ? 'on' : ''}" onclick="BUY_TAB='pur';render()">Purchases</span><span class="tab ${BUY_TAB === 'sup' ? 'on' : ''}" onclick="BUY_TAB='sup';render()">Suppliers</span></div>
+  ${BUY_TAB === 'sup' ? `<div class="tablewrap"><table class="t"><thead><tr><th>Name</th><th class="hm">Phone</th><th class="num">You owe</th><th></th></tr></thead><tbody>
+    ${S.suppliers.map(s => { const b = suppBalance(s.id); return `<tr><td><b>${esc(s.name)}</b><div class="sub">${esc(s.notes||'')}</div></td><td class="hm">${esc(s.phone||'')}</td><td class="num">${b > 0 ? `<b class="red">${money(b)}</b>` : '—'}</td><td class="act">${b > 0 ? `<button class="btn sm" onclick="paySupplier('${s.id}')">Pay</button>` : ''}<button class="icon-btn" onclick="editSupplier('${s.id}')">✏️</button></td></tr>`; }).join('') || '<tr><td colspan="4" class="empty">No suppliers yet</td></tr>'}
+  </tbody></table></div>` : `<div class="tablewrap"><table class="t"><thead><tr><th>Date</th><th>Supplier</th><th class="hm">Items</th><th class="num">Total</th><th class="num hm">Paid</th><th></th></tr></thead><tbody>
+    ${S.purchases.map(p => `<tr><td>${fmtD(p.date)}</td><td>${esc(p.supplier_id ? byId('suppliers', p.supplier_id)?.name || '—' : '—')}</td><td class="hm sub">${esc((p.items || []).map(i => n(i.qty) + '× ' + i.name).join(', ').slice(0, 80))}</td><td class="num"><b>${money(p.total)}</b></td><td class="num hm">${money(p.paid)}</td><td class="act"><button class="icon-btn" onclick="deletePurchase('${p.id}')">🗑️</button></td></tr>`).join('') || '<tr><td colspan="6" class="empty">No purchases yet</td></tr>'}
+  </tbody></table></div>`}`;
+function editSupplier(id){
+  const s = id ? byId('suppliers', id) : {};
+  modal(id ? 'Edit supplier' : 'New supplier', formHTML(SUPF, s), { onSave: () => guard(async () => { const o = readForm(SUPF); if(id) await upd('suppliers', id, o); else await ins('suppliers', o); render(); }) });
+}
+function buyItemsHTML(){
+  const prods = S.products.slice().sort((a, b) => a.name.localeCompare(b.name)).map(p => [p.id, p.name + (p.spec ? ' ' + p.spec : '')]);
+  return `<table class="t" style="font-size:13.5px"><thead><tr><th>Product</th><th>Qty</th><th>Unit cost ($)</th><th class="num">Total</th><th></th></tr></thead><tbody>` +
+    BUY_ITEMS.map((it, i) => `<tr><td><select class="inp" style="padding:6px" onchange="BUY_ITEMS[${i}].product_id=this.value;BUY_ITEMS[${i}].cost=n(byId('products',this.value)?.cost);drawBuyItems()"><option value="">— Choose —</option>${opts(prods, it.product_id)}</select></td><td><input class="inp" style="padding:6px;width:64px" value="${it.qty}" inputmode="decimal" onchange="BUY_ITEMS[${i}].qty=n(this.value);drawBuyItems()"></td><td><input class="inp" style="padding:6px;width:90px" value="${it.cost}" inputmode="decimal" onchange="BUY_ITEMS[${i}].cost=n(this.value);drawBuyItems()"></td><td class="num">${money(n(it.qty) * n(it.cost))}</td><td><button class="icon-btn" onclick="BUY_ITEMS.splice(${i},1);drawBuyItems()">✕</button></td></tr>`).join('') +
+    `</tbody></table><div class="toolbar" style="margin-top:8px;justify-content:space-between"><button class="btn sec sm" onclick="BUY_ITEMS.push({product_id:'',qty:1,cost:0});drawBuyItems()">+ Add item</button><b>Total: ${money(sum(BUY_ITEMS, i => n(i.qty) * n(i.cost)))}</b></div><p class="hint">For a product that isn't in the list, first create it in <a href="#stock" onclick="closeModal()">Stock</a>.</p>`;
+}
+function drawBuyItems(){ $('buyItems').innerHTML = buyItemsHTML(); }
+function newPurchase(){
+  BUY_ITEMS = [{ product_id: '', qty: 1, cost: 0 }];
+  const F = [{ k:'supplier_id', l:'Supplier', type:'select', nullable:true, opts: [['', '— Unknown —'], ...S.suppliers.map(s => [s.id, s.name])] }, { k:'date', l:'Date', type:'date', def: today() }];
+  const F2 = [{ k:'paid', l:'Amount paid ($)', type:'number', hint:'Leave empty if paid in full. Anything unpaid becomes supplier debt.' }, { k:'notes', l:'Notes' }];
+  modal('Stock received', formHTML(F) + '<div id="buyItems"></div><div style="margin-top:12px">' + formHTML(F2) + '</div>', { wide: true, onSave: () => guard(async () => {
+    const paidBlank = $('f_paid').value.trim() === '';
+    const o = { ...readForm(F), ...readForm(F2) };
+    const items = BUY_ITEMS.filter(i => i.product_id && n(i.qty) > 0).map(i => { const p = byId('products', i.product_id); return { product_id: i.product_id, name: p.name + (p.spec ? ' ' + p.spec : ''), qty: n(i.qty), cost: n(i.cost) }; });
+    if(!items.length){ toast('Add at least one item', true); return false; }
+    o.items = items; o.total = r2(sum(items, i => i.qty * i.cost));
+    if(paidBlank || o.paid > o.total) o.paid = o.total;
+    if(o.paid < o.total && !o.supplier_id){ toast('Unpaid balance: please choose the supplier', true); return false; }
+    loading(true);
+    await ins('purchases', o);
+    for(const i of items) await changeStock(i.product_id, i.qty, i.cost);
+    render(); toast('✅ Stock added');
+  }) });
+  $('f_paid').value = ''; drawBuyItems();
+}
+function deletePurchase(id){
+  const p = byId('purchases', id);
+  confirmBox(`Delete this purchase (${money(p.total)})?<br><span class="sub">The items will be removed from stock.</span>`, async () => {
+    loading(true); for(const i of (p.items || [])) if(byId('products', i.product_id)) await changeStock(i.product_id, -n(i.qty));
+    await del('purchases', id); render();
+  });
+}
+function paySupplier(sid){
+  const s = byId('suppliers', sid), b = suppBalance(sid);
+  const F = [{ k:'amount', l:'Amount ($)', type:'number', req:true, def: b }, { k:'date', l:'Date', type:'date', def: today() }, { k:'note', l:'Note' }];
+  modal('Pay: ' + s.name, `<p style="margin-top:0">You owe: <b class="red">${money(b)}</b></p>` + formHTML(F), { onSave: () => guard(async () => { const o = readForm(F); if(o.amount <= 0) return false; await ins('supplier_payments', { ...o, supplier_id: sid }); render(); toast('✅ Payment recorded'); }) });
+}
+
+/* =====================================================
+   11. EXPENSES
+   ===================================================== */
+let EXP_M = '';
+const EXPF = [{ k:'date', l:'Date', type:'date', def: today() }, { k:'category', l:'Category', type:'select', opts: EXP_CATS }, { k:'amount', l:'Amount ($)', type:'number', req:true }, { k:'note', l:'Note' }];
+VIEWS.exp = () => {
+  if(!EXP_M) EXP_M = monthStr();
+  const list = S.expenses.filter(e => (e.date || '').startsWith(EXP_M)).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const byCat = EXP_CATS.map(c => [c, sum(list.filter(e => e.category === c), 'amount')]).filter(x => x[1] > 0);
+  return `
+  <div class="pagehead"><h2>💸 Expenses</h2><div class="toolbar"><input class="inp" type="month" value="${EXP_M}" onchange="EXP_M=this.value||monthStr();render()" style="width:auto"><button class="btn" onclick="editExpense()">+ Expense</button></div></div>
+  <div class="stats"><div class="stat r"><div class="l">Expenses this month</div><div class="v">${money(sum(list,'amount'))}</div></div>${byCat.map(([c, v]) => `<div class="stat"><div class="l">${esc(c)}</div><div class="v">${money(v)}</div></div>`).join('')}</div>
+  <div class="tablewrap"><table class="t"><thead><tr><th>Date</th><th>Category</th><th class="hm">Note</th><th class="num">Amount</th><th></th></tr></thead><tbody>
+  ${list.map(e => `<tr><td>${fmtD(e.date)}</td><td>${esc(e.category)}</td><td class="hm">${esc(e.note || '')}</td><td class="num"><b>${money(e.amount)}</b></td><td class="act"><button class="icon-btn" onclick="editExpense('${e.id}')">✏️</button><button class="icon-btn" onclick="deleteExpense('${e.id}')">🗑️</button></td></tr>`).join('') || '<tr><td colspan="5" class="empty">No expenses this month</td></tr>'}
+  </tbody></table></div>`;
+};
+function editExpense(id){ const e = id ? byId('expenses', id) : {}; modal(id ? 'Edit expense' : 'New expense', formHTML(EXPF, e), { onSave: () => guard(async () => { const o = readForm(EXPF); if(id) await upd('expenses', id, o); else await ins('expenses', o); render(); toast('✅ Saved'); }) }); }
+function deleteExpense(id){ confirmBox('Delete this expense?', async () => { await del('expenses', id); render(); }); }
+
+/* =====================================================
+   12. REPORTS
+   ===================================================== */
+let REP = { p: 'month', from: '', to: '' };
+function repRange(){
+  const t = new Date(today() + 'T00:00:00'), iso = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0,10); };
+  if(REP.p === 'today') return [today(), today()];
+  if(REP.p === 'week'){ const d = new Date(t); d.setDate(d.getDate() - 6); return [iso(d), today()]; }
+  if(REP.p === 'month') return [monthStr() + '-01', today()];
+  if(REP.p === 'last'){ const a = new Date(t.getFullYear(), t.getMonth() - 1, 1), b = new Date(t.getFullYear(), t.getMonth(), 0); return [iso(a), iso(b)]; }
+  if(REP.p === 'year') return [t.getFullYear() + '-01-01', today()];
+  return [REP.from || today(), REP.to || today()];
+}
+VIEWS.rep = () => {
+  const [a, b] = repRange(), inR = d => d >= a && d <= b;
+  const sales = S.sales.filter(s => inR(s.date || '')), exps = S.expenses.filter(e => inR(e.date || ''));
+  const revenue = sum(sales, 'total'), cogs = sum(sales, saleCost), gross = revenue - cogs, ex = sum(exps, 'amount');
+  const jobOnly = sum(S.jobs.filter(j => !j.sale_id && j.status === 'Done' && inR(j.date || '')), 'fee');
+  const installs = sum(sales, s => sum((s.items || []).filter(i => !i.product_id), i => n(i.qty) * n(i.price))) + jobOnly;
+  const collected = sum(sales, 'paid') + sum(S.payments.filter(p => inR(p.date || '')), 'amount');
+  const prod = {};
+  sales.forEach(s => (s.items || []).filter(i => i.product_id).forEach(i => { const k = i.name; prod[k] = prod[k] || { q: 0, r: 0, p: 0 }; prod[k].q += n(i.qty); prod[k].r += n(i.qty) * n(i.price); prod[k].p += n(i.qty) * (n(i.price) - n(i.cost)); }));
+  const top = Object.entries(prod).sort((x, y) => y[1].r - x[1].r).slice(0, 10);
+  const byM = METHODS.map(m => [m, sum(sales.filter(s => s.method === m), 'paid') + sum(S.payments.filter(p => p.method === m && inR(p.date || '')), 'amount')]);
+  return `
+  <div class="pagehead"><h2>📊 Reports</h2><div class="toolbar"><select class="inp" style="width:auto" onchange="REP.p=this.value;render()">${opts([['today','Today'],['week','Last 7 days'],['month','This month'],['last','Last month'],['year','This year'],['custom','Custom dates']], REP.p)}</select>
+  ${REP.p === 'custom' ? `<input class="inp" type="date" value="${REP.from}" onchange="REP.from=this.value;render()" style="width:auto"><input class="inp" type="date" value="${REP.to}" onchange="REP.to=this.value;render()" style="width:auto">` : ''}
+  <button class="btn sec" onclick="printHTML('<h2>${esc(S.settings.shop_name || 'Maal Energy')} — Report ${fmtD(a)} to ${fmtD(b)}</h2>'+$('repBody').innerHTML)">🖨️ Print</button></div></div>
+  <div id="repBody">
+  <p class="sub">${fmtD(a)} — ${fmtD(b)}</p>
+  <div class="stats">
+    <div class="stat b"><div class="l">Revenue</div><div class="v">${money(revenue + jobOnly)}</div><div class="s">${sales.length} sales</div></div>
+    <div class="stat"><div class="l">Cost of goods sold</div><div class="v">${money(cogs)}</div></div>
+    <div class="stat o"><div class="l">Gross profit</div><div class="v">${money(gross + jobOnly)}</div></div>
+    <div class="stat r"><div class="l">Shop expenses</div><div class="v">${money(ex)}</div></div>
+    <div class="stat g"><div class="l">Net profit</div><div class="v ${gross + jobOnly - ex < 0 ? 'red' : 'green'}">${money(gross + jobOnly - ex)}</div></div>
+    <div class="stat"><div class="l">Cash collected</div><div class="v">${money(collected)}</div><div class="s">sales + debt payments</div></div>
+    <div class="stat"><div class="l">Installation income</div><div class="v">${money(installs)}</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Top products</h3><table class="t"><thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Sales</th><th class="num">Profit</th></tr></thead><tbody>${top.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${v.q}</td><td class="num">${money(v.r)}</td><td class="num green">${money(v.p)}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">—</td></tr>'}</tbody></table></div>
+    <div class="card"><h3>Cash collected by method</h3><div class="list">${byM.map(([m, v]) => `<div class="row"><span>${m}</span><b>${money(v)}</b></div>`).join('')}</div>
+      <h3 style="margin-top:16px">Expenses by category</h3><div class="list">${EXP_CATS.map(c => [c, sum(exps.filter(e => e.category === c), 'amount')]).filter(x => x[1]).map(([c, v]) => `<div class="row"><span>${c}</span><b>${money(v)}</b></div>`).join('') || '<div class="sub">—</div>'}</div></div>
+  </div></div>`;
+};
+
+/* =====================================================
+   13. SETTINGS
+   ===================================================== */
+const SETF = [
+  { k:'shop_name', l:'Shop name', req:true },
+  { k:'phone', l:'Shop phone' },
+  { k:'address', l:'Address', full:true },
+  { k:'receipt_note', l:'Receipt footer text', type:'textarea', full:true }
+];
+VIEWS.set = () => `
+  <div class="pagehead"><h2>⚙️ Settings</h2></div>
+  <div class="grid2">
+    <div class="card"><h3>Shop details</h3>${formHTML(SETF, S.settings)}<button class="btn" onclick="saveSettings()">Save</button></div>
+    <div>
+      <div class="card"><h3>App</h3><p class="sub" style="margin-top:0">In the real app this card installs Maal Energy on the phone or computer, like a normal app.</p></div>
+      <div class="card"><h3>Backup</h3><p class="sub" style="margin-top:0">Your data is stored in Supabase. As an extra copy, download a backup (JSON) every month and keep it in Google Drive.</p><button class="btn sec" onclick="toast('Backup download works in the real app')">⬇️ Download backup</button></div>
+      <div class="card"><h3>Password</h3><div class="field"><label>New password</label><input id="newPass" type="password" autocomplete="new-password"></div><button class="btn sec" onclick="changePass()">Change password</button></div>
+      <div class="card"><h3>Account</h3><p class="sub" style="margin-top:0">${esc(USER?.email || '')}</p><button class="btn red" onclick="logout()">Sign out</button></div>
+    </div>
+  </div>`;
+async function saveSettings(){
+  await guard(async () => {
+    const o = readForm(SETF); loading(true);
+    const { data, error } = await db.from('settings').update({ ...o, updated_at: new Date().toISOString() }).eq('user_id', USER.id).select().single();
+    loading(false); if(error) throw error; S.settings = data; toast('✅ Settings saved');
+  }).catch(fail);
+}
+function downloadBackup(){
+  const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), ...S }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `maal-energy-backup-${today()}.json`; a.click(); URL.revokeObjectURL(a.href);
+}
+async function changePass(){
+  const p = $('newPass').value; if(p.length < 8){ toast('Password must be at least 8 characters', true); return; }
+  const { error } = await db.auth.updateUser({ password: p }); if(error) fail(error); else { $('newPass').value = ''; toast('✅ Password changed'); }
+}
+
+/* ---------- Install (PWA) ---------- */
+let INSTALL_EVT = null;
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+function showInstall(){ return; document.querySelectorAll('.installBtn').forEach(b => b.classList.toggle('hide', isStandalone() || (!INSTALL_EVT && !isIOS()))); }
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL_EVT = e; showInstall(); });
+window.addEventListener('appinstalled', () => { INSTALL_EVT = null; showInstall(); toast('✅ Maal Energy installed'); });
+async function installApp(){
+  if(INSTALL_EVT){ INSTALL_EVT.prompt(); await INSTALL_EVT.userChoice; INSTALL_EVT = null; showInstall(); return; }
+  modal('Install Maal Energy', isIOS()
+    ? '<p style="margin-top:0">On iPhone / iPad (Safari):</p><ol><li>Tap the <b>Share</b> button (square with arrow)</li><li>Choose <b>Add to Home Screen</b></li><li>Tap <b>Add</b></li></ol>'
+    : '<p style="margin-top:0">In Chrome:</p><ol><li>Tap the <b>⋮</b> menu (top right)</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b></li></ol><p class="sub">On a computer, click the install icon at the right end of the address bar.</p>');
+}
+
+/* ---------- Start ---------- */
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+
+init().catch(e => { $('login').classList.remove('hide'); fail(e); });
+</script>
+</body>
+</html>
