@@ -1,0 +1,55 @@
+MAAL ENERGY — HAGAHA DEJINTA
+============================
+
+Faylasha:
+  index.html            -> app-ka oo dhan
+  supabase.sql          -> database-ka
+  manifest.json, sw.js  -> PWA: si talefoonka/kombiyuutarka loogu rakibo sida app
+  supabase.js           -> maktabadda Supabase (ha tirtirin)
+  maal-energy-logo.png, icon-*.png -> logo-ga iyo astaanta app-ka
+
+TALLAABADA 1 — Supabase
+  1. Gal supabase.com, samee project cusub (bilaash).
+  2. Bidixda ka fur "SQL Editor" > "New query".
+  3. Fur supabase.sql, koobi dhammaan, ku dheji, taabo "Run".
+
+TALLAABADA 2 — Akoonkaaga (login)
+  1. Supabase > Authentication > Users > "Add user" > "Create new user".
+  2. Geli email-kaaga iyo furaha, sax "Auto Confirm User".
+  3. Authentication > Sign In / Providers > Email:
+     dami "Allow new users to sign up" si qof kale uusan akoon u samaysan.
+
+TALLAABADA 3 — Ku xidh app-ka
+  1. Supabase > Project Settings > API (ama "API Keys").
+  2. Koobi "Project URL" iyo "anon public" key.
+  3. Fur index.html (Notepad), raadi sadarradan, kuna beddel:
+       const SUPABASE_URL = 'PASTE_SUPABASE_URL_HERE';
+       const SUPABASE_KEY = 'PASTE_SUPABASE_ANON_KEY_HERE';
+
+TALLAABADA 4 — Online geli (Netlify)
+  1. Gal app.netlify.com > "Add new site" > "Deploy manually".
+  2. Galka oo dhan (dhammaan faylasha) halkaas ku jiid (drag & drop).
+  3. Fur link-ga, gal email-kaaga iyo furaha.
+
+TALLAABADA 5 — Ku rakib sida app (PWA)
+  Talefoonka (Android, Chrome): fur link-ga Netlify > taabo badhanka
+     "📲 Install app" (Settings ama menu-ga) > Install.
+  iPhone (Safari): Share > "Add to Home Screen".
+  Kombiyuutarka (Chrome): "📲 Install app" ama astaanta ku taal bar-ka cinwaanka.
+  Fiiro: PWA-gu wuxuu u baahan yahay https (Netlify) — faylka si toos ah uga furay ma rakibmo.
+  Internet la'aan: app-ku wuu furmayaa, xogtii ugu dambaysay ayuu tusayaa;
+     iib cusub iyo isbeddel waxay u baahan yihiin internet.
+
+BILOWGA
+  (App-ku waa English, lacagtuna waa USD keliya.)
+  1. Settings: magaca dukaanka, talefoonka, cinwaanka.
+  2. Stock: geli alaabta iyo tirada hadda taal (alaabta bilowga).
+     Panel-ka cabbirka ku qor "550W" si Load calculator-ku u isticmaalo.
+  3. Packages: samee xidhmooyinkaaga, geli W-ga panel, battery Wh, inverter W.
+  4. Alaab cusub oo la soo iibsado: ka geli "Purchases" (tiradu way kordhaysaa).
+
+FIIRO GAAR AH
+  - Xogta waxa loo baahan yahay internet si loo kaydiyo.
+  - Bil kasta: Settings > "Download backup" > ku kaydi Google Drive.
+  - Supabase bilaashka ah: project-ka haddii 7 maalmood aan la isticmaalin waa la hakiyaa;
+    dukaan maalin walba shaqeeya dhib kuma qabo.

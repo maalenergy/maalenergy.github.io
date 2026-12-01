@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "Maal Energy — Shop Management",
+  "short_name": "Maal Energy",
+  "description": "Stock, sales, installations and warranty for Maal Energy solar shop",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#0B3FA8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "New sale", "url": "./index.html#pos", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Stock", "url": "./index.html#stock", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}

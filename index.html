@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Maal Energy — App Preview</title>
+<title>Maal Energy — Shop Management</title>
 <meta name="theme-color" content="#0B3FA8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Maal Energy">
-<script src="demo-backend.js"></script>
+<script src="supabase.js"></script>
 <script src="qrcode.js"></script>
 <style>
 :root{--blue:#0B3FA8;--blue2:#0047B3;--sky:#eaf1fd;--orange:#FF8A00;--orange2:#e67a00;--text:#18223a;--muted:#64708a;--border:#dde4f0;--bg:#f4f6fb;--ok:#1d7a46;--okbg:#e7f6ee;--warn:#8a5a00;--warnbg:#fff5dd;--err:#c0362c;--errbg:#fdecea;--card:#fff}
@@ -53,7 +56,7 @@ a{color:var(--blue2)}
 .btn.sec{background:#fff;color:var(--blue);border:1px solid var(--blue)}
 .btn.sec:hover{background:var(--sky)}
 .btn.ghost{background:#fff;color:var(--muted);border:1px solid var(--border)}
-.btn.red{background:var(--err)}
+.btn.red{background:var(--err);color:#fff}
 .btn.wa{background:#25a35a;color:#fff}
 .btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
 .btn.block{width:100%}
@@ -133,7 +136,6 @@ table.t td.act{text-align:right;white-space:nowrap}
 #loading.show{display:flex}
 .spin{width:42px;height:42px;border:4px solid #d6e2f7;border-top-color:var(--blue);border-radius:50%;animation:sp 0.8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-.demo{background:#fff5dd;border:1px solid #f3d48f;color:#7a5200;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:14px}
 #offline{position:fixed;top:0;left:0;right:0;background:var(--err);color:#fff;text-align:center;font-size:13px;padding:6px;z-index:95;display:none}
 
 /* ---------- Receipt ---------- */
@@ -197,6 +199,11 @@ table.t td.act{text-align:right;white-space:nowrap}
 .seg button{border:1.5px solid var(--border);background:#fff;border-radius:12px;padding:10px 4px;font-weight:700;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
 .seg button span{font-size:20px}
 .seg button.on{border-color:var(--blue);background:var(--sky);color:var(--blue);box-shadow:0 0 0 2px rgba(11,63,168,.15)}
+.role-sales .boss,.role-technician .boss,.role-technician .notech{display:none!important}
+.supstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 10px}.supstats div{background:#f6f8fc;border-radius:10px;padding:8px 10px}.supstats span{display:block;font-size:11.5px;color:var(--muted)}.supstats b{font-size:15px}
+.av.or{background:linear-gradient(135deg,#e67a00,#FF8A00)}
+.vamt.out{background:linear-gradient(135deg,#fff3e3,#fffaf2);border-color:#ffd29a}.vamt.out>span,.vamt.out b{color:#b35f00}
+.vsign{display:flex;gap:16px;margin:18px 0 6px}.vsign div{flex:1;font-size:11.5px;color:var(--muted);text-align:center}.vsign span{display:block;border-bottom:1px solid #b9c3d6;height:30px;margin-bottom:4px}
 .rpafter{border-radius:10px;padding:11px 13px;font-size:14px;background:var(--sky);color:var(--blue)}
 .rpafter.ok{background:var(--okbg);color:var(--ok)}.rpafter.bad{background:var(--errbg);color:var(--err)}
 @media(max-width:440px){.seg{grid-template-columns:1fr 1fr}.vfoot{flex-direction:column-reverse;align-items:stretch}.vtot{max-width:none}}
@@ -276,8 +283,8 @@ table.t td.act{text-align:right;white-space:nowrap}
    1) Supabase > Project Settings > API: copy the URL and the anon key
    2) Paste them into the two lines below
    ===================================================== */
-const SUPABASE_URL = 'https://demo.local';
-const SUPABASE_KEY = 'demo';
+const SUPABASE_URL = 'https://nyyzrlkliwcqdqjznilc.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_aLf-L9tx2mvT9zCUYDC-aA_PerWgDDP';
 
 let db = null;
 function makeClient(){
@@ -287,9 +294,15 @@ function makeClient(){
   try { db = window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_KEY.trim()); return null; }
   catch(e){ return 'Supabase settings are not valid: ' + (e.message || e); }
 }
-const TABLES = ['products','packages','customers','sales','payments','suppliers','purchases','supplier_payments','jobs','claims','expenses'];
+const TABLES = ['members','products','packages','customers','sales','payments','suppliers','purchases','supplier_payments','jobs','claims','expenses'];
 const S = {settings:{}}; TABLES.forEach(t => S[t] = []);
-let USER = null;
+let USER = null, ROLE = null;
+const ROLES = { owner: 'Owner', manager: 'Manager', sales: 'Sales', technician: 'Technician' };
+const ROLE_INFO = { owner: 'Everything, including staff and roles', manager: 'Everything except staff and roles', sales: 'Sell, customers, payments, installations, warranty. Cannot see cost, profit, purchases, expenses or reports, and cannot delete', technician: 'Installations, warranty, load calculator and stock view' };
+const ACCESS = { sales: ['dash','pos','sales','stock','pkgs','cust','calc','jobs','warr','set'], technician: ['dash','stock','calc','jobs','warr','set'] };
+const canSee = p => !ACCESS[ROLE] || ACCESS[ROLE].includes(p === 'newbuy' ? 'buy' : p);
+const isBoss = () => ROLE === 'owner' || ROLE === 'manager';
+const meName = () => (S.members.find(m => m.user_id === USER?.id) || {}).name || USER?.email || '';
 
 const CATS = ['Panel','Battery','Inverter','Charge controller','Cable','Breaker / Fuse','Mounting & accessories','Lights & appliances','Other'];
 const METHODS = ['Cash','Zaad','eDahab','Bank'];
@@ -342,15 +355,15 @@ async function fetchAll(t){
 async function loadAll(){
   const res = await Promise.all(TABLES.map(fetchAll));
   res.forEach((rows, i) => S[TABLES[i]] = rows);
-  const st = await db.from('settings').select('*').maybeSingle();
+  const st = await db.from('settings').select('*').order('updated_at', { ascending: true }).limit(1);
   if(st.error) throw st.error;
-  if(st.data) S.settings = st.data;
+  if(st.data && st.data[0]) S.settings = st.data[0];
   else { const r = await db.from('settings').insert({}).select().single(); if(r.error) throw r.error; S.settings = r.data; }
   saveCache();
 }
 const CACHE_KEY = 'maalEnergyCache.v1';
-function saveCache(){ try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), user: USER?.id, data: S })); } catch(e){} }
-function loadCache(){ try { const c = JSON.parse(localStorage.getItem(CACHE_KEY)); if(c && c.user === USER?.id){ Object.assign(S, c.data); return c.at; } } catch(e){} return null; }
+function saveCache(){ try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), user: USER?.id, role: ROLE, data: S })); } catch(e){} }
+function loadCache(){ try { const c = JSON.parse(localStorage.getItem(CACHE_KEY)); if(c && c.user === USER?.id){ Object.assign(S, c.data); if(!ROLE) ROLE = c.role || null; return c.at; } } catch(e){} return null; }
 async function ins(t, obj){ const { data, error } = await db.from(t).insert(obj).select().single(); if(error) throw error; S[t].unshift(data); saveCacheSoon(); return data; }
 let _cacheT; function saveCacheSoon(){ clearTimeout(_cacheT); _cacheT = setTimeout(saveCache, 800); }
 async function upd(t, id, patch){ const { data, error } = await db.from(t).update(patch).eq('id', id).select().single(); if(error) throw error; const i = S[t].findIndex(x => x.id === id); if(i >= 0) S[t][i] = data; saveCacheSoon(); return data; }
@@ -405,23 +418,35 @@ async function doLogin(e){
 async function logout(){ await db.auth.signOut(); location.hash = ''; location.reload(); }
 async function boot(){
   loading(true);
-  try { await loadAll(); }
+  try {
+    const r = await db.rpc('claim_owner');
+    if(r.error) throw r.error;
+    ROLE = r.data || null;
+    if(!ROLE){ loading(false); noAccess(); return; }
+    await loadAll();
+  }
   catch(e){
     const at = loadCache();
-    if(!at){ fail(e); return; }
+    if(!at || !ROLE){ fail(e); return; }
     toast('📴 Offline — showing data saved ' + new Date(at).toLocaleString() + '. New changes need internet.', true);
   }
   loading(false);
   $('app').classList.remove('hide');
-  $('userFoot').innerHTML = esc(USER?.email || '') + '<br><a href="#" onclick="logout();return false">Sign out</a>';
+  document.body.className = 'role-' + ROLE;
+  $('userFoot').innerHTML = '<b>' + esc(meName()) + '</b> · ' + ROLES[ROLE] + '<br><a href="#" onclick="logout();return false">Sign out</a>';
   buildNav(); render(); showInstall();
+}
+
+function noAccess(){
+  $('login').classList.remove('hide');
+  $('lgMsg').innerHTML = '<b class="red">This account (' + esc(USER?.email || '') + ') has not been added to the shop yet.</b><br>Ask the owner to add you in Settings → Staff. <a href="#" onclick="logout();return false">Sign out</a>';
 }
 
 /* ---------- Navigation ---------- */
 function buildNav(){
-  $('nav').innerHTML = PAGES.map(([k, ic, l]) => `<a href="#${k}" data-p="${k}" onclick="toggleSide(false)"><span class="ic">${ic}</span>${l}</a>`).join('');
+  $('nav').innerHTML = PAGES.filter(([k]) => canSee(k)).map(([k, ic, l]) => `<a href="#${k}" data-p="${k}" onclick="toggleSide(false)"><span class="ic">${ic}</span>${l}</a>`).join('');
   const b = [['dash','🏠','Home'],['stock','📦','Stock'],['pos','🛒','Sell'],['cust','👥','Customers'],['more','☰','More']];
-  $('bottom').innerHTML = b.map(([k, ic, l]) => k === 'more'
+  $('bottom').innerHTML = b.filter(([k]) => k === 'more' || canSee(k)).map(([k, ic, l]) => k === 'more'
     ? `<a href="#" onclick="toggleSide(true);return false"><span class="ic">${ic}</span>${l}</a>`
     : `<a href="#${k}" data-p="${k}" class="${k==='pos'?'sale':''}"><span class="ic">${ic}</span>${l}</a>`).join('');
 }
@@ -431,9 +456,9 @@ window.addEventListener('hashchange', render);
 const VIEWS = {};
 function render(){
   if(!USER) return;
-  let p = location.hash.slice(1) || 'dash'; if(!VIEWS[p]) p = 'dash';
-  document.querySelectorAll('[data-p]').forEach(a => a.classList.toggle('on', a.dataset.p === p));
-  $('main').innerHTML = '<div class="demo">Preview with sample data — try anything. Changes reset when the page is reloaded.</div>' + VIEWS[p]();
+  let p = location.hash.slice(1) || 'dash'; if(!VIEWS[p] || !canSee(p)) p = 'dash';
+  document.querySelectorAll('[data-p]').forEach(a => a.classList.toggle('on', a.dataset.p === (p === 'newbuy' ? 'buy' : p)));
+  $('main').innerHTML = VIEWS[p]();
   if(AFTER[p]) AFTER[p]();
   window.scrollTo(0, 0);
 }
@@ -502,20 +527,20 @@ VIEWS.dash = () => {
   const warr = allSerials().filter(x => x.left != null && x.left >= 0 && x.left <= 30).sort((a, b) => a.left - b.left);
   const stockVal = sum(S.products, p => n(p.cost) * Math.max(0, n(p.qty)));
   return `
-  <div class="pagehead"><h2>${esc(S.settings.shop_name || 'Maal Energy')}</h2><div class="toolbar"><span class="sub">${fmtD(t)}</span><button class="btn or" onclick="go('pos')">🛒 New sale</button></div></div>
+  <div class="pagehead"><h2>${esc(S.settings.shop_name || 'Maal Energy')}</h2><div class="toolbar"><span class="sub">${fmtD(t)}</span><button class="btn or notech" onclick="go('pos')">🛒 New sale</button></div></div>
   <div class="stats">
-    <div class="stat b"><div class="l">Sales today</div><div class="v">${money(sum(sT,'total'))}</div><div class="s">${sT.length} sales · profit ${money(sum(sT, saleProfit))}</div></div>
-    <div class="stat o"><div class="l">Sales this month</div><div class="v">${money(sum(sM,'total'))}</div><div class="s">${sM.length} sales</div></div>
-    <div class="stat g"><div class="l">Net profit (this month)</div><div class="v">${money(sum(sM, saleProfit) - expM)}</div><div class="s">after ${money(expM)} expenses</div></div>
-    <div class="stat r"><div class="l">Customer debt</div><div class="v">${money(debt)}</div><div class="s">owed to you</div></div>
-    <div class="stat"><div class="l">Supplier debt</div><div class="v">${money(owe)}</div><div class="s">you owe</div></div>
-    <div class="stat"><div class="l">Stock value</div><div class="v">${money(stockVal)}</div><div class="s">at cost price</div></div>
+    <div class="stat b notech"><div class="l">Sales today</div><div class="v">${money(sum(sT,'total'))}</div><div class="s">${sT.length} sales<span class="boss"> · profit ${money(sum(sT, saleProfit))}</span></div></div>
+    <div class="stat o notech"><div class="l">Sales this month</div><div class="v">${money(sum(sM,'total'))}</div><div class="s">${sM.length} sales</div></div>
+    <div class="stat g boss"><div class="l">Net profit (this month)</div><div class="v">${money(sum(sM, saleProfit) - expM)}</div><div class="s">after ${money(expM)} expenses</div></div>
+    <div class="stat r notech"><div class="l">Customer debt</div><div class="v">${money(debt)}</div><div class="s">owed to you</div></div>
+    <div class="stat boss"><div class="l">Supplier debt</div><div class="v">${money(owe)}</div><div class="s">you owe</div></div>
+    <div class="stat boss"><div class="l">Stock value</div><div class="v">${money(stockVal)}</div><div class="s">at cost price</div></div>
   </div>
   <div class="grid2">
     <div class="card"><h3>⚠️ Low stock (${low.length})</h3><div class="list">${low.slice(0,8).map(p => `<div class="row"><span>${esc(p.name)} <span class="sub">${esc(p.spec||'')}</span></span><span class="badge ${n(p.qty)<=0?'err':'warn'}">${n(p.qty)} ${esc(p.unit||'')}</span></div>`).join('') || '<div class="empty">All stock levels are fine ✅</div>'}</div></div>
     <div class="card"><h3>🔧 Open installations (${jobs.length})</h3><div class="list">${jobs.slice(0,8).map(j => `<div class="row"><span>${esc(custName(j.customer_id))}<br><span class="sub">${fmtD(j.date)} · ${esc(j.location||'')}</span></span><span class="badge ${j.status==='In progress'?'blue':'warn'}">${esc(j.status)}</span></div>`).join('') || '<div class="empty">No pending installations</div>'}</div></div>
     <div class="card"><h3>🛡️ Warranties ending within 30 days</h3><div class="list">${warr.slice(0,8).map(w => `<div class="row"><span>${esc(w.product)}<br><span class="sub">${esc(w.serial)} · ${esc(custName(w.customer_id))}</span></span><span class="badge warn">${dayWord(w.left)}</span></div>`).join('') || '<div class="empty">None</div>'}</div></div>
-    <div class="card"><h3>🧾 Latest sales</h3><div class="list">${S.sales.slice(0,8).map(s => `<div class="row"><span>#${s.no} · ${esc(custName(s.customer_id))}<br><span class="sub">${fmtD(s.date)} · ${esc(s.method)}</span></span><span><b>${money(s.total)}</b> <button class="icon-btn" onclick="showReceipt('${s.id}')">🧾</button></span></div>`).join('') || '<div class="empty">No sales yet</div>'}</div></div>
+    <div class="card notech"><h3>🧾 Latest sales</h3><div class="list">${S.sales.slice(0,8).map(s => `<div class="row"><span>#${s.no} · ${esc(custName(s.customer_id))}<br><span class="sub">${fmtD(s.date)} · ${esc(s.method)}</span></span><span><b>${money(s.total)}</b> <button class="icon-btn" onclick="showReceipt('${s.id}')">🧾</button></span></div>`).join('') || '<div class="empty">No sales yet</div>'}</div></div>
   </div>`;
 };
 
@@ -661,7 +686,8 @@ function receiptHTML(s){
   const bal = r2(n(s.total) - n(s.paid)), [stt, cls] = statusOf(s.total, s.paid);
   const sub = sum(s.items || [], i => n(i.qty) * n(i.price));
   const qr = qrSVG(`${st.shop_name || 'Maal Energy'}\nReceipt ${recNo('INV', s.no)}\nDate ${fmtD(s.date)}\nTotal ${money(s.total)}\nPaid ${money(s.paid)}\nStatus ${stt}`);
-  return `<div class="vch">${voucherHead('Sales receipt', recNo('INV', s.no), whenOf(s))}
+  const by = S.members.find(m => m.user_id && m.user_id === s.user_id);
+  return `<div class="vch">${voucherHead('Sales receipt', recNo('INV', s.no), whenOf(s) + (by ? '<br>Served by ' + esc(by.name || by.email) : ''))}
     <div class="vbody">
       <div class="vparty">
         <div><span class="vl">Billed to</span><b>${esc(c ? c.name : 'Walk-in customer')}</b>${c?.address ? `<span>${esc(c.address)}</span>` : ''}</div>
@@ -703,41 +729,49 @@ function showReceipt(id){
   modal('Sales receipt', receiptHTML(s), { extra: voucherButtons(`receiptHTML(byId('sales','${id}'))`, c?.phone, receiptText(s), `receiptText(byId('sales','${id}'))`) });
 }
 
-function paymentReceiptHTML(p){
-  const c = byId('customers', p.customer_id), st = S.settings;
-  const after = p.balance_after != null ? n(p.balance_after) : custBalance(p.customer_id);
-  const before = r2(after + n(p.amount));
-  const qr = qrSVG(`${st.shop_name || 'Maal Energy'}\nPayment ${recNo('PAY', p.no)}\nDate ${fmtD(p.date)}\nAmount ${money(p.amount)}\nBalance ${money(after)}`);
-  return `<div class="vch">${voucherHead('Payment receipt', recNo('PAY', p.no), whenOf(p))}
+function payVoucherHTML(p, kind){
+  const supp = kind === 'supp', x = supp ? byId('suppliers', p.supplier_id) : byId('customers', p.customer_id), st = S.settings;
+  const after = p.balance_after != null ? n(p.balance_after) : (supp ? suppBalance(p.supplier_id) : custBalance(p.customer_id));
+  const before = r2(after + n(p.amount)), no = recNo(supp ? 'PV' : 'PAY', p.no);
+  const qr = qrSVG(`${st.shop_name || 'Maal Energy'}\n${supp ? 'Payment voucher' : 'Payment receipt'} ${no}\nDate ${fmtD(p.date)}\nAmount ${money(p.amount)}\nBalance ${money(after)}`);
+  return `<div class="vch">${voucherHead(supp ? 'Payment voucher' : 'Payment receipt', no, whenOf(p))}
     <div class="vbody">
-      <div class="vamt"><span>Amount received</span><b>${money(p.amount)}</b><div class="vpill">${PAY_ICON[p.method] || ''} ${esc(p.method)}${p.ref ? ' · Ref ' + esc(p.ref) : ''}</div></div>
+      <div class="vamt ${supp ? 'out' : ''}"><span>${supp ? 'Amount paid' : 'Amount received'}</span><b>${money(p.amount)}</b><div class="vpill">${PAY_ICON[p.method] || ''} ${esc(p.method || 'Cash')}${p.ref ? ' · Ref ' + esc(p.ref) : ''}</div></div>
       <div class="vrows">
-        <div><span>Received from</span><b>${esc(c ? c.name : '—')}</b></div>
+        <div><span>${supp ? 'Paid to' : 'Received from'}</span><b>${esc(x ? x.name : '—')}</b></div>
         <div><span>Previous balance</span><span>${money(before)}</span></div>
         <div><span>This payment</span><span class="green">−${money(p.amount)}</span></div>
         <div class="strong"><span>Remaining balance</span><span class="${after > 0 ? 'red' : 'green'}">${after > 0 ? money(after) : 'Fully paid ✓'}</span></div>
       </div>
       ${p.note ? `<p class="vnote">${esc(p.note)}</p>` : ''}
+      ${supp ? '<div class="vsign"><div><span></span>Paid by</div><div><span></span>Received by</div></div>' : ''}
       <div class="vfoot" style="justify-content:center"><div class="vqr">${qr}${qr ? '<span>Payment details</span>' : ''}</div></div>
     </div>
-    <div class="vthanks">Thank you for your payment.</div></div>`;
+    <div class="vthanks">${supp ? 'Payment made by ' + esc(st.shop_name || 'Maal Energy') + '.' : 'Thank you for your payment.'}</div></div>`;
 }
-function paymentText(p){
-  const c = byId('customers', p.customer_id), st = S.settings;
-  const after = p.balance_after != null ? n(p.balance_after) : custBalance(p.customer_id);
-  return `*${st.shop_name || 'Maal Energy'}* — Payment receipt\n${recNo('PAY', p.no)} · ${whenOf(p)}\nReceived from: ${c ? c.name : ''}\n\n*Amount received: ${money(p.amount)}*\nMethod: ${p.method}${p.ref ? ' (Ref ' + p.ref + ')' : ''}\nRemaining balance: ${after > 0 ? money(after) : 'Fully paid ✓'}\n\nThank you for your payment.`;
+function payVoucherText(p, kind){
+  const supp = kind === 'supp', x = supp ? byId('suppliers', p.supplier_id) : byId('customers', p.customer_id), st = S.settings;
+  const after = p.balance_after != null ? n(p.balance_after) : (supp ? suppBalance(p.supplier_id) : custBalance(p.customer_id));
+  return `*${st.shop_name || 'Maal Energy'}* — ${supp ? 'Payment voucher' : 'Payment receipt'}\n${recNo(supp ? 'PV' : 'PAY', p.no)} · ${whenOf(p)}\n${supp ? 'Paid to' : 'Received from'}: ${x ? x.name : ''}\n\n*${supp ? 'Amount paid' : 'Amount received'}: ${money(p.amount)}*\nMethod: ${p.method || 'Cash'}${p.ref ? ' (Ref ' + p.ref + ')' : ''}\nRemaining balance: ${after > 0 ? money(after) : 'Fully paid ✓'}\n\n${supp ? '' : 'Thank you for your payment.'}`;
 }
-function showPayment(id){
-  const p = byId('payments', id); if(!p) return;
-  const c = byId('customers', p.customer_id);
-  modal('Payment receipt', paymentReceiptHTML(p), { extra: voucherButtons(`paymentReceiptHTML(byId('payments','${id}'))`, c?.phone, paymentText(p), `paymentText(byId('payments','${id}'))`) });
-}
-function printHTML(html){ toast('🖨️ Printing works in the real app (this preview cannot print)'); }
+function printHTML(html){ $('printArea').innerHTML = html; setTimeout(() => window.print(), 150); }
 function copyText(t){
   const done = () => toast('Copied — paste it into WhatsApp');
   if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, () => fallbackCopy(t, done)); else fallbackCopy(t, done);
 }
 function fallbackCopy(t, cb){ const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = 0; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); cb(); } catch(e){ toast('Copy failed', true); } a.remove(); }
+const paymentReceiptHTML = p => payVoucherHTML(p, 'cust');
+const paymentText = p => payVoucherText(p, 'cust');
+function showPayment(id){
+  const p = byId('payments', id); if(!p) return;
+  const c = byId('customers', p.customer_id);
+  modal('Payment receipt', payVoucherHTML(p, 'cust'), { extra: voucherButtons(`payVoucherHTML(byId('payments','${id}'),'cust')`, c?.phone, payVoucherText(p, 'cust'), `payVoucherText(byId('payments','${id}'),'cust')`) });
+}
+function showSupplierPayment(id){
+  const p = byId('supplier_payments', id); if(!p) return;
+  const x = byId('suppliers', p.supplier_id);
+  modal('Payment voucher', payVoucherHTML(p, 'supp'), { extra: voucherButtons(`payVoucherHTML(byId('supplier_payments','${id}'),'supp')`, x?.phone, payVoucherText(p, 'supp'), `payVoucherText(byId('supplier_payments','${id}'),'supp')`) });
+}
 
 /* =====================================================
    3. SALES LIST
@@ -752,9 +786,9 @@ VIEWS.sales = () => {
     <input class="inp" type="month" value="${SALES_F.m === 'all' ? '' : SALES_F.m}" onchange="SALES_F.m=this.value||'all';render()" style="width:auto">
     <input class="inp" placeholder="🔍 Receipt, customer, serial…" value="${esc(SALES_F.q)}" onchange="SALES_F.q=this.value;render()" style="width:200px">
     <button class="btn or" onclick="go('pos')">+ New sale</button></div></div>
-  <div class="stats"><div class="stat b"><div class="l">Total sales</div><div class="v">${money(sum(list,'total'))}</div><div class="s">${list.length} sales</div></div><div class="stat g"><div class="l">Gross profit</div><div class="v">${money(sum(list, saleProfit))}</div></div><div class="stat r"><div class="l">Unpaid (credit)</div><div class="v">${money(sum(list, s => n(s.total) - n(s.paid)))}</div></div></div>
+  <div class="stats"><div class="stat b"><div class="l">Total sales</div><div class="v">${money(sum(list,'total'))}</div><div class="s">${list.length} sales</div></div><div class="stat g boss"><div class="l">Gross profit</div><div class="v">${money(sum(list, saleProfit))}</div></div><div class="stat r"><div class="l">Unpaid (credit)</div><div class="v">${money(sum(list, s => n(s.total) - n(s.paid)))}</div></div></div>
   <div class="tablewrap"><table class="t"><thead><tr><th>#</th><th>Date</th><th>Customer</th><th class="hm">Items</th><th class="num">Total</th><th class="num hm">Paid</th><th></th></tr></thead><tbody>
-  ${list.map(s => `<tr><td>${s.no}</td><td>${fmtD(s.date)}</td><td>${esc(custName(s.customer_id))}<div class="sub">${esc(s.method)}</div></td><td class="hm sub">${esc((s.items || []).map(i => n(i.qty) + '× ' + i.name).join(', ').slice(0, 70))}</td><td class="num"><b>${money(s.total)}</b>${n(s.total) - n(s.paid) > 0 ? `<div class="sub red">due ${money(n(s.total) - n(s.paid))}</div>` : ''}</td><td class="num hm">${money(s.paid)}</td><td class="act"><button class="icon-btn" title="Receipt" onclick="showReceipt('${s.id}')">🧾</button><button class="icon-btn" title="Delete" onclick="deleteSale('${s.id}')">🗑️</button></td></tr>`).join('') || '<tr><td colspan="7" class="empty">No sales found</td></tr>'}
+  ${list.map(s => `<tr><td>${s.no}</td><td>${fmtD(s.date)}</td><td>${esc(custName(s.customer_id))}<div class="sub">${esc(s.method)}</div></td><td class="hm sub">${esc((s.items || []).map(i => n(i.qty) + '× ' + i.name).join(', ').slice(0, 70))}</td><td class="num"><b>${money(s.total)}</b>${n(s.total) - n(s.paid) > 0 ? `<div class="sub red">due ${money(n(s.total) - n(s.paid))}</div>` : ''}</td><td class="num hm">${money(s.paid)}</td><td class="act"><button class="icon-btn" title="Receipt" onclick="showReceipt('${s.id}')">🧾</button><button class="icon-btn boss" title="Delete" onclick="deleteSale('${s.id}')">🗑️</button></td></tr>`).join('') || '<tr><td colspan="7" class="empty">No sales found</td></tr>'}
   </tbody></table></div>`;
 };
 function deleteSale(id){
@@ -788,22 +822,23 @@ VIEWS.stock = () => {
   const q = STOCK_F.q.toLowerCase();
   const list = S.products.filter(p => (!STOCK_F.cat || p.category === STOCK_F.cat) && (!STOCK_F.low || n(p.qty) <= n(p.min_qty)) && (!q || (p.name + ' ' + (p.brand||'') + ' ' + (p.spec||'')).toLowerCase().includes(q))).sort((a, b) => (a.category||'').localeCompare(b.category||'') || a.name.localeCompare(b.name));
   return `
-  <div class="pagehead"><h2>📦 Stock</h2><div class="toolbar"><button class="btn" onclick="editProduct()">+ New product</button></div></div>
-  <div class="stats"><div class="stat b"><div class="l">Products</div><div class="v">${S.products.length}</div></div><div class="stat o"><div class="l">Stock value (cost)</div><div class="v">${money(sum(S.products, p => n(p.cost) * Math.max(0, n(p.qty))))}</div></div><div class="stat g"><div class="l">Stock value (selling)</div><div class="v">${money(sum(S.products, p => n(p.price) * Math.max(0, n(p.qty))))}</div></div><div class="stat r"><div class="l">Low stock</div><div class="v">${S.products.filter(p => n(p.qty) <= n(p.min_qty)).length}</div></div></div>
+  <div class="pagehead"><h2>📦 Stock</h2><div class="toolbar"><button class="btn boss" onclick="editProduct()">+ New product</button></div></div>
+  <div class="stats"><div class="stat b"><div class="l">Products</div><div class="v">${S.products.length}</div></div><div class="stat o boss"><div class="l">Stock value (cost)</div><div class="v">${money(sum(S.products, p => n(p.cost) * Math.max(0, n(p.qty))))}</div></div><div class="stat g boss"><div class="l">Stock value (selling)</div><div class="v">${money(sum(S.products, p => n(p.price) * Math.max(0, n(p.qty))))}</div></div><div class="stat r"><div class="l">Low stock</div><div class="v">${S.products.filter(p => n(p.qty) <= n(p.min_qty)).length}</div></div></div>
   <div class="toolbar" style="margin-bottom:12px">
     <input class="inp" placeholder="🔍 Search…" value="${esc(STOCK_F.q)}" onchange="STOCK_F.q=this.value;render()" style="flex:1;min-width:160px">
     <select class="inp" style="width:auto" onchange="STOCK_F.cat=this.value;render()"><option value="">All categories</option>${opts(CATS, STOCK_F.cat)}</select>
     <label class="tab ${STOCK_F.low ? 'on' : ''}" onclick="STOCK_F.low=!STOCK_F.low;render()">⚠️ Low stock only</label>
   </div>
-  <div class="tablewrap"><table class="t"><thead><tr><th>Product</th><th class="hm">Category</th><th class="num">In stock</th><th class="num hm">Cost</th><th class="num">Price</th><th class="hm">Warranty</th><th></th></tr></thead><tbody>
-  ${list.map(p => `<tr><td><b>${esc(p.name)}</b><div class="sub">${esc([p.brand, p.spec].filter(Boolean).join(' · '))}${p.has_serial ? ' · 🔢' : ''}</div></td><td class="hm">${esc(p.category)}</td><td class="num"><span class="badge ${n(p.qty) <= 0 ? 'err' : n(p.qty) <= n(p.min_qty) ? 'warn' : 'ok'}">${n(p.qty)} ${esc(p.unit || '')}</span></td><td class="num hm">${money(p.cost)}</td><td class="num"><b>${money(p.price)}</b></td><td class="hm">${n(p.warranty_months) ? p.warranty_months + ' months' : '—'}</td><td class="act"><button class="icon-btn" title="Adjust quantity" onclick="adjustStock('${p.id}')">±</button><button class="icon-btn" title="Edit" onclick="editProduct('${p.id}')">✏️</button><button class="icon-btn" title="Delete" onclick="deleteProduct('${p.id}')">🗑️</button></td></tr>`).join('') || '<tr><td colspan="7" class="empty">No products found. Tap "+ New product".</td></tr>'}
+  <div class="tablewrap"><table class="t"><thead><tr><th>Product</th><th class="hm">Category</th><th class="num">In stock</th><th class="num hm boss">Cost</th><th class="num">Price</th><th class="hm">Warranty</th><th></th></tr></thead><tbody>
+  ${list.map(p => `<tr><td><b>${esc(p.name)}</b><div class="sub">${esc([p.brand, p.spec].filter(Boolean).join(' · '))}${p.has_serial ? ' · 🔢' : ''}</div></td><td class="hm">${esc(p.category)}</td><td class="num"><span class="badge ${n(p.qty) <= 0 ? 'err' : n(p.qty) <= n(p.min_qty) ? 'warn' : 'ok'}">${n(p.qty)} ${esc(p.unit || '')}</span></td><td class="num hm boss">${money(p.cost)}</td><td class="num"><b>${money(p.price)}</b></td><td class="hm">${n(p.warranty_months) ? p.warranty_months + ' months' : '—'}</td><td class="act"><button class="icon-btn boss" title="Adjust quantity" onclick="adjustStock('${p.id}')">±</button><button class="icon-btn boss" title="Edit" onclick="editProduct('${p.id}')">✏️</button><button class="icon-btn boss" title="Delete" onclick="deleteProduct('${p.id}')">🗑️</button></td></tr>`).join('') || '<tr><td colspan="7" class="empty">No products found. Tap "+ New product".</td></tr>'}
   </tbody></table></div>`;
 };
-function editProduct(id){
-  const p = id ? byId('products', id) : {};
+function editProduct(id, onCreated){
+  const p = id ? byId('products', id) : (onCreated ? { qty: 0 } : {});
   modal(id ? 'Edit product' : 'New product', formHTML(PROD_F, p), { onSave: () => guard(async () => {
     const o = readForm(PROD_F);
-    if(id) await upd('products', id, o); else await ins('products', o);
+    if(id) await upd('products', id, o);
+    else { const r = await ins('products', o); if(onCreated){ onCreated(r); drawPurList && drawPurList(); toast('✅ Product created and added'); return; } }
     render(); toast('✅ Saved');
   }) });
 }
@@ -832,16 +867,16 @@ const PKG_F = [
   { k:'description', l:'Description', type:'textarea', full:true, ph:'What it can run: 6 lights, TV, small fridge…' }
 ];
 VIEWS.pkgs = () => `
-  <div class="pagehead"><h2>🎁 Packages</h2><button class="btn" onclick="editPackage()">+ New package</button></div>
+  <div class="pagehead"><h2>🎁 Packages</h2><button class="btn boss" onclick="editPackage()">+ New package</button></div>
   <p class="sub" style="margin-top:-6px">A package is sold in one tap, and every item in it is taken out of stock automatically.</p>
   <div class="grid2">${S.packages.map(k => {
     const items = (k.items || []).map(i => ({ p: byId('products', i.product_id), qty: n(i.qty) }));
     const cost = sum(items, i => n(i.p?.cost) * i.qty);
     const can = items.length ? Math.min(...items.map(i => i.p ? Math.floor(n(i.p.qty) / (i.qty || 1)) : 0)) : 0;
-    return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${esc(k.name)}</h3><div><button class="icon-btn" onclick="editPackage('${k.id}')">✏️</button><button class="icon-btn" onclick="deletePackage('${k.id}')">🗑️</button></div></div>
+    return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${esc(k.name)}</h3><div><button class="icon-btn boss" onclick="editPackage('${k.id}')">✏️</button><button class="icon-btn boss" onclick="deletePackage('${k.id}')">🗑️</button></div></div>
       ${k.description ? `<p class="sub" style="margin-top:0">${esc(k.description)}</p>` : ''}
       <div class="list">${items.map(i => `<div class="row"><span>${i.qty} × ${esc(i.p ? i.p.name + ' ' + (i.p.spec||'') : '(deleted product)')}</span><span class="sub">${money(n(i.p?.price) * i.qty)}</span></div>`).join('')}</div>
-      <div class="totals" style="margin-top:8px"><div class="row"><span>Price</span><b class="orange" style="font-size:19px">${money(k.price)}</b></div><div class="row sub"><span>Cost ${money(cost)} · profit ${money(n(k.price) - cost)}</span><span>${n(k.install_fee) ? '+ installation ' + money(k.install_fee) : ''}</span></div></div>
+      <div class="totals" style="margin-top:8px"><div class="row"><span>Price</span><b class="orange" style="font-size:19px">${money(k.price)}</b></div><div class="row sub"><span class="boss">Cost ${money(cost)} · profit ${money(n(k.price) - cost)}</span><span>${n(k.install_fee) ? '+ installation ' + money(k.install_fee) : ''}</span></div></div>
       <div class="toolbar" style="margin-top:8px;justify-content:space-between"><span class="badge ${can > 0 ? 'ok' : 'err'}">Can build: ${can}</span><span class="sub">${[k.panel_w && k.panel_w + 'W panels', k.battery_wh && k.battery_wh + 'Wh', k.inverter_w && k.inverter_w + 'W inverter'].filter(Boolean).join(' · ')}</span></div>
       <button class="btn or block" style="margin-top:10px" onclick="addPackage('${k.id}');go('pos')">🛒 Sell</button></div>`;
   }).join('') || '<div class="card empty">No packages yet. Create one, e.g. "Small home 1kW".</div>'}</div>`;
@@ -904,23 +939,29 @@ function showCustomer(id){
     <div class="stats"><div class="stat r"><div class="l">Balance due</div><div class="v">${money(bal)}</div></div><div class="stat b"><div class="l">Total purchases</div><div class="v">${money(sum(sales,'total'))}</div><div class="s">${sales.length} sales</div></div></div>
     <p class="sub" style="margin-top:0">📞 ${esc(c.phone || '—')} · 📍 ${esc(c.address || '—')}${c.notes ? '<br>' + esc(c.notes) : ''}</p>
     <h4 style="margin:10px 0 4px">Sales</h4><div class="list">${sales.map(s => `<div class="row"><span>#${s.no} · ${fmtD(s.date)}</span><span>${money(s.total)} ${n(s.total) - n(s.paid) > 0 ? `<span class="sub red">(due ${money(n(s.total) - n(s.paid))})</span>` : ''} <button class="icon-btn" onclick="showReceipt('${s.id}')">🧾</button></span></div>`).join('') || '<div class="sub">—</div>'}</div>
-    <h4 style="margin:14px 0 4px">Payments received</h4><div class="list">${pays.map(p => `<div class="row"><span>${fmtD(p.date)} · ${esc(p.method)} ${esc(p.note || '')}</span><span class="green">${money(p.amount)} <button class="icon-btn" title="Receipt" onclick="showPayment('${p.id}')">🧾</button><button class="icon-btn" onclick="deletePayment('${p.id}','${id}')">🗑️</button></span></div>`).join('') || '<div class="sub">—</div>'}</div>`,
+    <h4 style="margin:14px 0 4px">Payments received</h4><div class="list">${pays.map(p => `<div class="row"><span>${fmtD(p.date)} · ${esc(p.method)} ${esc(p.note || '')}</span><span class="green">${money(p.amount)} <button class="icon-btn" title="Receipt" onclick="showPayment('${p.id}')">🧾</button><button class="icon-btn boss" onclick="deletePayment('${p.id}','${id}')">🗑️</button></span></div>`).join('') || '<div class="sub">—</div>'}</div>`,
     { wide: true, extra: (bal > 0 && c.phone ? `<a class="btn wa" target="_blank" rel="noopener" href="${waLink(c.phone, msg)}">WhatsApp reminder</a>` : '') + (bal > 0 ? `<button class="btn" onclick="receivePayment('${id}')">Receive payment</button>` : '') });
 }
 let RP = {};
-function receivePayment(cid){
-  const bal = custBalance(cid);
-  RP = { cid, amount: bal > 0 ? bal : 0, method: 'Cash', ref: '', date: today(), note: '' };
-  modal('Receive payment', '<div id="rpBox"></div>', { onSave: savePayment, saveText: '✓ Confirm payment' });
+const PK = {
+  cust: { t: 'payments', fk: 'customer_id', list: 'customers', bal: id => custBalance(id), title: 'Receive payment', balLabel: 'Balance due', sub: x => x.address || 'Customer', done: 'Payment received', show: id => showPayment(id) },
+  supp: { t: 'supplier_payments', fk: 'supplier_id', list: 'suppliers', bal: id => suppBalance(id), title: 'Pay supplier', balLabel: 'You owe', sub: x => x.notes || 'Supplier', done: 'Payment to supplier recorded', show: id => showSupplierPayment(id) }
+};
+function openPay(kind, id){
+  const bal = PK[kind].bal(id);
+  RP = { kind, id, amount: bal > 0 ? bal : 0, method: 'Cash', ref: '', date: today(), note: '' };
+  modal(PK[kind].title, '<div id="rpBox"></div>', { onSave: savePayment, saveText: '✓ Confirm payment' });
   drawRP();
 }
+function receivePayment(cid){ openPay('cust', cid); }
+function paySupplier(sid){ openPay('supp', sid); }
 function drawRP(){
-  const c = byId('customers', RP.cid), bal = custBalance(RP.cid);
-  const initials = (c.name || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
-  const quick = [['Full balance', bal], ['Half', r2(bal / 2)], ['$50', 50], ['$100', 100], ['$200', 200]].filter(([, v], i) => v > 0 && (i < 2 || v < bal));
+  const K = PK[RP.kind], x = byId(K.list, RP.id), bal = K.bal(RP.id);
+  const initials = (x.name || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  const quick = [['Full balance', bal], ['Half', r2(bal / 2)], ['$50', 50], ['$100', 100], ['$200', 200], ['$500', 500]].filter(([, v], i) => v > 0 && (i < 2 || v < bal));
   $('rpBox').innerHTML = `
-    <div class="rpcust"><div class="av">${esc(initials)}</div><div><b>${esc(c.name)}</b><div class="sub">${c.address ? esc(c.address) : 'Customer'}</div></div><div class="right"><span class="sub">Balance due</span><b class="red">${money(bal)}</b></div></div>
-    <label class="rplabel" for="rpAmt">Amount</label>
+    <div class="rpcust"><div class="av ${RP.kind === 'supp' ? 'or' : ''}">${esc(initials)}</div><div><b>${esc(x.name)}</b><div class="sub">${esc(K.sub(x))}</div></div><div class="right"><span class="sub">${K.balLabel}</span><b class="red">${money(bal)}</b></div></div>
+    <label class="rplabel" for="rpAmt">${RP.kind === 'supp' ? 'Amount to pay' : 'Amount received'}</label>
     <div class="rpamt"><span>$</span><input id="rpAmt" inputmode="decimal" value="${RP.amount}" oninput="RP.amount=n(this.value);drawRPAfter()"></div>
     <div class="chips">${quick.map(([l, v]) => `<button type="button" class="chip ${n(RP.amount) === v ? 'on' : ''}" onclick="RP.amount=${v};drawRP()">${l}${l.startsWith('$') ? '' : ' · ' + money(v)}</button>`).join('')}</div>
     <label class="rplabel">Payment method</label>
@@ -931,20 +972,20 @@ function drawRP(){
   drawRPAfter();
 }
 function drawRPAfter(){
-  const bal = custBalance(RP.cid), after = r2(bal - n(RP.amount)), el = $('rpAfter'); if(!el) return;
-  if(n(RP.amount) <= 0){ el.className = 'rpafter bad'; el.innerHTML = 'Enter the amount received'; }
-  else if(after < 0){ el.className = 'rpafter bad'; el.innerHTML = `⚠️ This is ${money(-after)} more than the balance due`; }
+  const bal = PK[RP.kind].bal(RP.id), after = r2(bal - n(RP.amount)), el = $('rpAfter'); if(!el) return;
+  if(n(RP.amount) <= 0){ el.className = 'rpafter bad'; el.innerHTML = 'Enter the amount'; }
+  else if(after < 0){ el.className = 'rpafter bad'; el.innerHTML = `⚠️ This is ${money(-after)} more than the balance`; }
   else if(after === 0){ el.className = 'rpafter ok'; el.innerHTML = '✅ The balance will be <b>fully paid</b>'; }
   else { el.className = 'rpafter'; el.innerHTML = `Remaining after this payment: <b>${money(after)}</b>`; }
 }
 async function savePayment(){
-  const bal = custBalance(RP.cid), amt = r2(RP.amount);
-  if(amt <= 0){ toast('Enter the amount received', true); return false; }
-  if(amt > bal){ toast('The amount is more than the balance due', true); return false; }
+  const K = PK[RP.kind], bal = K.bal(RP.id), amt = r2(RP.amount);
+  if(amt <= 0){ toast('Enter the amount', true); return false; }
+  if(amt > bal){ toast('The amount is more than the balance', true); return false; }
   loading(true);
-  const p = await ins('payments', { customer_id: RP.cid, amount: amt, method: RP.method, ref: RP.method === 'Cash' ? '' : RP.ref.trim(), date: RP.date || today(), note: RP.note.trim(), balance_after: r2(bal - amt) });
-  loading(false); render(); toast('✅ Payment of ' + money(amt) + ' recorded');
-  setTimeout(() => showPayment(p.id), 60);
+  const p = await ins(K.t, { [K.fk]: RP.id, amount: amt, method: RP.method, ref: RP.method === 'Cash' ? '' : RP.ref.trim(), date: RP.date || today(), note: RP.note.trim(), balance_after: r2(bal - amt) });
+  loading(false); render(); toast('✅ ' + K.done + ': ' + money(amt));
+  setTimeout(() => K.show(p.id), 60);
 }
 function deletePayment(pid, cid){ confirmBox('Delete this payment?', async () => { await del('payments', pid); render(); setTimeout(() => showCustomer(cid), 50); }); }
 
@@ -1034,7 +1075,7 @@ VIEWS.jobs = () => {
   <div class="pagehead"><h2>🔧 Installations</h2><button class="btn" onclick="editJob()">+ New installation</button></div>
   <div class="tabs">${[['open','Open'],['done','Done'],['all','All']].map(([k, l]) => `<span class="tab ${JOB_F === k ? 'on' : ''}" onclick="JOB_F='${k}';render()">${l}</span>`).join('')}</div>
   <div class="tablewrap"><table class="t"><thead><tr><th>Date</th><th>Customer</th><th class="hm">Location</th><th class="hm">Technician</th><th class="num">Fee</th><th>Status</th><th></th></tr></thead><tbody>
-  ${list.map(j => { const c = j.customer_id ? byId('customers', j.customer_id) : null; return `<tr><td>${fmtD(j.date)}</td><td>${esc(custName(j.customer_id))}${c?.phone ? `<div class="sub">${esc(c.phone)}</div>` : ''}</td><td class="hm">${esc(j.location || '')}</td><td class="hm">${esc(j.technician || '')}</td><td class="num">${money(j.fee)}</td><td><select class="inp" style="padding:5px 8px;width:auto" onchange="setJobStatus('${j.id}',this.value)">${opts(JOB_ST, j.status)}</select></td><td class="act"><button class="icon-btn" onclick="editJob('${j.id}')">✏️</button><button class="icon-btn" onclick="deleteJob('${j.id}')">🗑️</button></td></tr>`; }).join('') || '<tr><td colspan="7" class="empty">No installations</td></tr>'}
+  ${list.map(j => { const c = j.customer_id ? byId('customers', j.customer_id) : null; return `<tr><td>${fmtD(j.date)}</td><td>${esc(custName(j.customer_id))}${c?.phone ? `<div class="sub">${esc(c.phone)}</div>` : ''}</td><td class="hm">${esc(j.location || '')}</td><td class="hm">${esc(j.technician || '')}</td><td class="num">${money(j.fee)}</td><td><select class="inp" style="padding:5px 8px;width:auto" onchange="setJobStatus('${j.id}',this.value)">${opts(JOB_ST, j.status)}</select></td><td class="act"><button class="icon-btn" onclick="editJob('${j.id}')">✏️</button><button class="icon-btn boss" onclick="deleteJob('${j.id}')">🗑️</button></td></tr>`; }).join('') || '<tr><td colspan="7" class="empty">No installations</td></tr>'}
   </tbody></table></div>
   <p class="hint">Installations added during a sale appear here automatically. Service-only jobs (no sale) can be added here; their fee counts in Reports once marked Done.</p>`;
 };
@@ -1071,7 +1112,7 @@ VIEWS.warr = () => {
       <div class="toolbar" style="margin-top:8px"><button class="btn sec sm" onclick="showReceipt('${x.sale.id}')">🧾 Receipt</button><button class="btn sm" onclick="editClaim(null,${esc(JSON.stringify({ serial: x.serial, product_name: x.product, customer_id: x.customer_id }))})">+ Claim</button></div></div>`).join('') : '<p class="sub">Serial number not found.</p>') : ''}
   </div>
   <div class="card"><h3>Claims</h3><div class="tablewrap" style="border:0"><table class="t"><thead><tr><th>Date</th><th>Product</th><th class="hm">Customer</th><th>Problem</th><th>Status</th><th></th></tr></thead><tbody>
-    ${S.claims.map(c => `<tr><td>${fmtD(c.date)}</td><td>${esc(c.product_name)}<div class="sub">${esc(c.serial)}</div></td><td class="hm">${esc(custName(c.customer_id))}</td><td>${esc(c.issue)}${c.resolution ? `<div class="sub">✔ ${esc(c.resolution)}</div>` : ''}</td><td><span class="badge ${c.status === 'Open' ? 'warn' : c.status === 'Rejected' ? 'err' : 'ok'}">${esc(c.status)}</span></td><td class="act"><button class="icon-btn" onclick="editClaim('${c.id}')">✏️</button><button class="icon-btn" onclick="deleteClaim('${c.id}')">🗑️</button></td></tr>`).join('') || '<tr><td colspan="6" class="empty">No claims</td></tr>'}
+    ${S.claims.map(c => `<tr><td>${fmtD(c.date)}</td><td>${esc(c.product_name)}<div class="sub">${esc(c.serial)}</div></td><td class="hm">${esc(custName(c.customer_id))}</td><td>${esc(c.issue)}${c.resolution ? `<div class="sub">✔ ${esc(c.resolution)}</div>` : ''}</td><td><span class="badge ${c.status === 'Open' ? 'warn' : c.status === 'Rejected' ? 'err' : 'ok'}">${esc(c.status)}</span></td><td class="act"><button class="icon-btn" onclick="editClaim('${c.id}')">✏️</button><button class="icon-btn boss" onclick="deleteClaim('${c.id}')">🗑️</button></td></tr>`).join('') || '<tr><td colspan="6" class="empty">No claims</td></tr>'}
   </tbody></table></div></div>
   <div class="card"><h3>Active warranties (${active.length})</h3><div class="list">${active.slice(0, 50).map(x => `<div class="row"><span>${esc(x.product)}<br><span class="sub">${esc(x.serial)} · ${esc(custName(x.customer_id))}</span></span><span class="badge ${x.left <= 30 ? 'warn' : 'ok'}">${dayWord(x.left)}</span></div>`).join('') || '<div class="empty">Items sold with serial numbers will appear here</div>'}</div></div>`;
 };
@@ -1084,59 +1125,194 @@ function deleteClaim(id){ confirmBox('Delete this claim?', async () => { await d
 /* =====================================================
    10. PURCHASES & SUPPLIERS
    ===================================================== */
-let BUY_TAB = 'pur', BUY_ITEMS = [];
-const SUPF = [{ k:'name', l:'Company / person name', req:true, full:true }, { k:'phone', l:'Phone' }, { k:'notes', l:'Notes' }];
-VIEWS.buy = () => `
-  <div class="pagehead"><h2>🚚 Purchases</h2><div class="toolbar"><button class="btn sec" onclick="editSupplier()">+ Supplier</button><button class="btn" onclick="newPurchase()">+ Stock received</button></div></div>
+let BUY_TAB = 'pur', PUR = {}, BUY_F = { q: '', m: '' };
+function resetPUR(){ PUR = { supplier_id: '', invoice_no: '', date: today(), lines: [], shipping: 0, spread: true, method: 'Cash', paid: null, ref: '', notes: '', q: '' }; }
+resetPUR();
+const SUPF = [
+  { k:'name', l:'Company name', req:true, full:true, ph:'e.g. Sunrise Solar Trading' },
+  { k:'contact', l:'Contact person' },
+  { k:'phone', l:'Phone / WhatsApp' },
+  { k:'email', l:'Email', type:'email' },
+  { k:'address', l:'City / country', ph:'e.g. Dubai, UAE' },
+  { k:'terms', l:'Payment terms', type:'select', opts: ['Cash on delivery', 'Advance payment', 'Net 15 days', 'Net 30 days', 'Net 60 days', 'Other'] },
+  { k:'notes', l:'What they supply / notes', type:'textarea', full:true, ph:'Panels, inverters…' }
+];
+const purSub = () => r2(sum(PUR.lines, l => n(l.qty) * n(l.cost)));
+const purTotal = () => r2(purSub() + n(PUR.shipping));
+const purStatus = p => statusOf(p.total, p.paid);
+const supName = id => id ? (byId('suppliers', id)?.name || '—') : '—';
+
+VIEWS.buy = () => {
+  const q = BUY_F.q.toLowerCase();
+  const purs = S.purchases.filter(p => (!BUY_F.m || (p.date || '').startsWith(BUY_F.m)) && (!q || supName(p.supplier_id).toLowerCase().includes(q) || (p.invoice_no || '').toLowerCase().includes(q) || (p.items || []).some(i => (i.name || '').toLowerCase().includes(q))));
+  const owe = sum(S.suppliers, s => Math.max(0, suppBalance(s.id)));
+  const m = monthStr(), mPurs = S.purchases.filter(p => (p.date || '').startsWith(m));
+  return `
+  <div class="pagehead"><h2>🚚 Purchases</h2><div class="toolbar"><button class="btn sec" onclick="editSupplier()">+ New supplier</button><button class="btn or" onclick="newPurchase()">+ New purchase</button></div></div>
+  <div class="stats">
+    <div class="stat b"><div class="l">Purchases this month</div><div class="v">${money(sum(mPurs,'total'))}</div><div class="s">${mPurs.length} deliveries</div></div>
+    <div class="stat r"><div class="l">You owe suppliers</div><div class="v">${money(owe)}</div><div class="s">${(k => k + (k === 1 ? ' supplier' : ' suppliers'))(S.suppliers.filter(s => suppBalance(s.id) > 0).length)}</div></div>
+    <div class="stat"><div class="l">Suppliers</div><div class="v">${S.suppliers.length}</div></div>
+  </div>
   <div class="tabs"><span class="tab ${BUY_TAB === 'pur' ? 'on' : ''}" onclick="BUY_TAB='pur';render()">Purchases</span><span class="tab ${BUY_TAB === 'sup' ? 'on' : ''}" onclick="BUY_TAB='sup';render()">Suppliers</span></div>
-  ${BUY_TAB === 'sup' ? `<div class="tablewrap"><table class="t"><thead><tr><th>Name</th><th class="hm">Phone</th><th class="num">You owe</th><th></th></tr></thead><tbody>
-    ${S.suppliers.map(s => { const b = suppBalance(s.id); return `<tr><td><b>${esc(s.name)}</b><div class="sub">${esc(s.notes||'')}</div></td><td class="hm">${esc(s.phone||'')}</td><td class="num">${b > 0 ? `<b class="red">${money(b)}</b>` : '—'}</td><td class="act">${b > 0 ? `<button class="btn sm" onclick="paySupplier('${s.id}')">Pay</button>` : ''}<button class="icon-btn" onclick="editSupplier('${s.id}')">✏️</button></td></tr>`; }).join('') || '<tr><td colspan="4" class="empty">No suppliers yet</td></tr>'}
-  </tbody></table></div>` : `<div class="tablewrap"><table class="t"><thead><tr><th>Date</th><th>Supplier</th><th class="hm">Items</th><th class="num">Total</th><th class="num hm">Paid</th><th></th></tr></thead><tbody>
-    ${S.purchases.map(p => `<tr><td>${fmtD(p.date)}</td><td>${esc(p.supplier_id ? byId('suppliers', p.supplier_id)?.name || '—' : '—')}</td><td class="hm sub">${esc((p.items || []).map(i => n(i.qty) + '× ' + i.name).join(', ').slice(0, 80))}</td><td class="num"><b>${money(p.total)}</b></td><td class="num hm">${money(p.paid)}</td><td class="act"><button class="icon-btn" onclick="deletePurchase('${p.id}')">🗑️</button></td></tr>`).join('') || '<tr><td colspan="6" class="empty">No purchases yet</td></tr>'}
-  </tbody></table></div>`}`;
-function editSupplier(id){
-  const s = id ? byId('suppliers', id) : {};
-  modal(id ? 'Edit supplier' : 'New supplier', formHTML(SUPF, s), { onSave: () => guard(async () => { const o = readForm(SUPF); if(id) await upd('suppliers', id, o); else await ins('suppliers', o); render(); }) });
+  ${BUY_TAB === 'sup' ? `<div class="grid2">${S.suppliers.map(x => { const b = suppBalance(x.id), ps = S.purchases.filter(p => p.supplier_id === x.id); return `
+    <div class="card supcard"><div class="toolbar" style="justify-content:space-between;align-items:flex-start"><div style="display:flex;gap:12px;align-items:center"><div class="av or">${esc((x.name || '?').split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase())}</div><div><a href="#" onclick="showSupplier('${x.id}');return false"><b>${esc(x.name)}</b></a><div class="sub">${esc([x.contact, x.address].filter(Boolean).join(' · ') || x.notes || '')}</div></div></div><button class="icon-btn" onclick="editSupplier('${x.id}')">✏️</button></div>
+      <div class="supstats"><div><span>Purchases</span><b>${money(sum(ps,'total'))}</b></div><div><span>Deliveries</span><b>${ps.length}</b></div><div><span>You owe</span><b class="${b > 0 ? 'red' : 'green'}">${b > 0 ? money(b) : '—'}</b></div></div>
+      ${x.terms ? `<span class="badge blue">${esc(x.terms)}</span>` : ''}
+      <div class="toolbar" style="margin-top:10px"><button class="btn sec sm" onclick="newPurchase('${x.id}')">+ Purchase</button>${b > 0 ? `<button class="btn sm" onclick="paySupplier('${x.id}')">Pay</button>` : ''}<button class="btn ghost sm" onclick="showSupplier('${x.id}')">Statement</button></div></div>`; }).join('') || '<div class="card empty">No suppliers yet. Tap "+ New supplier".</div>'}</div>`
+  : `<div class="toolbar" style="margin-bottom:12px"><input class="inp" type="month" value="${BUY_F.m}" onchange="BUY_F.m=this.value;render()" style="width:auto"><input class="inp" placeholder="🔍 Supplier, invoice no., item…" value="${esc(BUY_F.q)}" onchange="BUY_F.q=this.value;render()" style="flex:1;min-width:180px"></div>
+    <div class="tablewrap"><table class="t"><thead><tr><th>No.</th><th>Date</th><th>Supplier</th><th class="hm">Items</th><th class="num">Total</th><th>Status</th><th></th></tr></thead><tbody>
+    ${purs.map(p => { const [st, cls] = purStatus(p); return `<tr><td style="white-space:nowrap"><b>${recNo('PO', p.no)}</b>${p.invoice_no ? `<div class="sub">Inv ${esc(p.invoice_no)}</div>` : ''}</td><td>${fmtD(p.date)}</td><td>${esc(supName(p.supplier_id))}</td><td class="hm sub">${esc((p.items || []).map(i => n(i.qty) + '× ' + i.name).join(', ').slice(0, 70))}</td><td class="num"><b>${money(p.total)}</b>${n(p.total) - n(p.paid) > 0 ? `<div class="sub red">owe ${money(n(p.total) - n(p.paid))}</div>` : ''}</td><td><span class="badge ${cls === 'paid' ? 'ok' : cls === 'part' ? 'warn' : 'err'}">${st}</span></td><td class="act"><button class="icon-btn" title="Purchase voucher" onclick="showPurchase('${p.id}')">🧾</button><button class="icon-btn boss" title="Delete" onclick="deletePurchase('${p.id}')">🗑️</button></td></tr>`; }).join('') || '<tr><td colspan="7" class="empty">No purchases found. Tap "+ New purchase".</td></tr>'}
+    </tbody></table></div>`}`;
+};
+
+/* ---------- New purchase (stock received) ---------- */
+function newPurchase(sid){ resetPUR(); if(sid) PUR.supplier_id = sid; go('newbuy'); }
+VIEWS.newbuy = () => `
+  <div class="pagehead"><h2>🚚 New purchase</h2><div class="toolbar"><button class="btn ghost sm" onclick="BUY_TAB='pur';go('buy')">← Purchases</button></div></div>
+  <div class="pos">
+    <div class="card">
+      <div class="toolbar" style="margin-bottom:10px">
+        <input class="inp" placeholder="🔍 Search products…" value="${esc(PUR.q)}" oninput="PUR.q=this.value;drawPurList()" style="flex:1;min-width:180px">
+        <button class="btn sec sm" onclick="editProduct(null, p => addPurLine(p.id))">+ New product</button>
+      </div>
+      <div class="pgrid" id="purList"></div>
+    </div>
+    <div class="card" id="purCart"></div>
+  </div>`;
+AFTER.newbuy = () => { drawPurList(); drawPurCart(); };
+function drawPurList(){
+  const el = $('purList'); if(!el) return;
+  const q = PUR.q.toLowerCase();
+  el.innerHTML = S.products.filter(p => !q || (p.name + ' ' + (p.brand||'') + ' ' + (p.spec||'')).toLowerCase().includes(q)).sort((a, b) => a.name.localeCompare(b.name))
+    .map(p => `<button class="pitem" onclick="addPurLine('${p.id}')"><b>${esc(p.name)}</b><span class="sub">${esc([p.brand, p.spec].filter(Boolean).join(' · '))}</span><div class="pr">${money(p.cost)}</div><span class="sub">In stock: ${n(p.qty)}</span></button>`).join('')
+    || `<div class="empty" style="grid-column:1/-1">No products. Tap "+ New product".</div>`;
 }
-function buyItemsHTML(){
-  const prods = S.products.slice().sort((a, b) => a.name.localeCompare(b.name)).map(p => [p.id, p.name + (p.spec ? ' ' + p.spec : '')]);
-  return `<table class="t" style="font-size:13.5px"><thead><tr><th>Product</th><th>Qty</th><th>Unit cost ($)</th><th class="num">Total</th><th></th></tr></thead><tbody>` +
-    BUY_ITEMS.map((it, i) => `<tr><td><select class="inp" style="padding:6px" onchange="BUY_ITEMS[${i}].product_id=this.value;BUY_ITEMS[${i}].cost=n(byId('products',this.value)?.cost);drawBuyItems()"><option value="">— Choose —</option>${opts(prods, it.product_id)}</select></td><td><input class="inp" style="padding:6px;width:64px" value="${it.qty}" inputmode="decimal" onchange="BUY_ITEMS[${i}].qty=n(this.value);drawBuyItems()"></td><td><input class="inp" style="padding:6px;width:90px" value="${it.cost}" inputmode="decimal" onchange="BUY_ITEMS[${i}].cost=n(this.value);drawBuyItems()"></td><td class="num">${money(n(it.qty) * n(it.cost))}</td><td><button class="icon-btn" onclick="BUY_ITEMS.splice(${i},1);drawBuyItems()">✕</button></td></tr>`).join('') +
-    `</tbody></table><div class="toolbar" style="margin-top:8px;justify-content:space-between"><button class="btn sec sm" onclick="BUY_ITEMS.push({product_id:'',qty:1,cost:0});drawBuyItems()">+ Add item</button><b>Total: ${money(sum(BUY_ITEMS, i => n(i.qty) * n(i.cost)))}</b></div><p class="hint">For a product that isn't in the list, first create it in <a href="#stock" onclick="closeModal()">Stock</a>.</p>`;
+function addPurLine(pid){
+  const p = byId('products', pid); if(!p) return;
+  const l = PUR.lines.find(x => x.product_id === pid);
+  if(l) l.qty += 1; else PUR.lines.push({ product_id: pid, name: p.name + (p.spec ? ' ' + p.spec : ''), qty: 1, cost: n(p.cost), price: n(p.price) });
+  drawPurCart();
 }
-function drawBuyItems(){ $('buyItems').innerHTML = buyItemsHTML(); }
-function newPurchase(){
-  BUY_ITEMS = [{ product_id: '', qty: 1, cost: 0 }];
-  const F = [{ k:'supplier_id', l:'Supplier', type:'select', nullable:true, opts: [['', '— Unknown —'], ...S.suppliers.map(s => [s.id, s.name])] }, { k:'date', l:'Date', type:'date', def: today() }];
-  const F2 = [{ k:'paid', l:'Amount paid ($)', type:'number', hint:'Leave empty if paid in full. Anything unpaid becomes supplier debt.' }, { k:'notes', l:'Notes' }];
-  modal('Stock received', formHTML(F) + '<div id="buyItems"></div><div style="margin-top:12px">' + formHTML(F2) + '</div>', { wide: true, onSave: () => guard(async () => {
-    const paidBlank = $('f_paid').value.trim() === '';
-    const o = { ...readForm(F), ...readForm(F2) };
-    const items = BUY_ITEMS.filter(i => i.product_id && n(i.qty) > 0).map(i => { const p = byId('products', i.product_id); return { product_id: i.product_id, name: p.name + (p.spec ? ' ' + p.spec : ''), qty: n(i.qty), cost: n(i.cost) }; });
-    if(!items.length){ toast('Add at least one item', true); return false; }
-    o.items = items; o.total = r2(sum(items, i => i.qty * i.cost));
-    if(paidBlank || o.paid > o.total) o.paid = o.total;
-    if(o.paid < o.total && !o.supplier_id){ toast('Unpaid balance: please choose the supplier', true); return false; }
-    loading(true);
-    await ins('purchases', o);
-    for(const i of items) await changeStock(i.product_id, i.qty, i.cost);
-    render(); toast('✅ Stock added');
-  }) });
-  $('f_paid').value = ''; drawBuyItems();
+function landed(){
+  const sub = purSub(), ship = n(PUR.shipping);
+  return PUR.lines.map(l => { const v = n(l.qty) * n(l.cost); const extra = PUR.spread && sub > 0 && n(l.qty) > 0 ? ship * v / sub / n(l.qty) : 0; return r2(n(l.cost) + extra); });
+}
+function drawPurCart(){
+  const el = $('purCart'); if(!el) return;
+  const total = purTotal(), paid = PUR.paid == null ? total : n(PUR.paid), lc = landed();
+  const sups = S.suppliers.slice().sort((a, b) => a.name.localeCompare(b.name)).map(x => [x.id, x.name]);
+  el.innerHTML = `
+    <div class="field"><label>Supplier <span class="red">*</span></label><div class="toolbar"><select class="inp" style="flex:1" onchange="PUR.supplier_id=this.value;drawPurCart()"><option value="">— Choose supplier —</option>${opts(sups, PUR.supplier_id)}</select><button class="btn sec sm" onclick="editSupplier(null, x => { PUR.supplier_id = x.id; drawPurCart(); })">+ New</button></div>
+      ${PUR.supplier_id && byId('suppliers', PUR.supplier_id)?.terms ? `<div class="hint">Terms: ${esc(byId('suppliers', PUR.supplier_id).terms)} · currently you owe ${money(suppBalance(PUR.supplier_id))}</div>` : ''}</div>
+    <div class="fgrid"><div class="field"><label>Supplier invoice no.</label><input value="${esc(PUR.invoice_no)}" oninput="PUR.invoice_no=this.value" placeholder="e.g. INV-4471"></div><div class="field"><label>Date received</label><input type="date" value="${PUR.date}" onchange="PUR.date=this.value"></div></div>
+    <h3 style="margin-top:4px">Items received (${PUR.lines.length})</h3>
+    ${PUR.lines.length ? PUR.lines.map((l, i) => `
+      <div class="cartline">
+        <div class="top"><div><b>${esc(l.name)}</b>${n(PUR.shipping) && PUR.spread ? `<div class="sub">Landed cost ${money(lc[i])} each</div>` : ''}${n(l.price) && lc[i] ? `<div class="sub">Sells at ${money(l.price)} · margin ${Math.round((n(l.price) - lc[i]) / n(l.price) * 100)}%</div>` : ''}</div><b>${money(n(l.qty) * n(l.cost))}</b></div>
+        <div class="ctrl"><div class="qty"><button onclick="setPurQty(${i},${n(l.qty) - 1})">−</button><input value="${l.qty}" inputmode="decimal" onchange="setPurQty(${i},this.value)"><button onclick="setPurQty(${i},${n(l.qty) + 1})">+</button></div><span class="sub">× unit cost $</span><input class="pr" value="${l.cost}" inputmode="decimal" onchange="PUR.lines[${i}].cost=n(this.value);drawPurCart()"></div>
+      </div>`).join('') : '<div class="empty">No items yet.<br>Tap a product to add it.</div>'}
+    <div class="fgrid" style="margin-top:12px"><div class="field"><label>Shipping / clearing / transport ($)</label><input value="${PUR.shipping}" inputmode="decimal" onchange="PUR.shipping=n(this.value);drawPurCart()"></div>
+      <div class="field chk" style="align-self:end"><label><input type="checkbox" ${PUR.spread ? 'checked' : ''} onchange="PUR.spread=this.checked;drawPurCart()"> Add to product cost (landed cost)</label></div></div>
+    <div class="totals"><div class="row"><span>Items</span><span>${money(purSub())}</span></div>${n(PUR.shipping) ? `<div class="row"><span>Shipping & charges</span><span>${money(PUR.shipping)}</span></div>` : ''}<div class="row"><span><b>Total</b></span><span class="big">${money(total)}</span></div></div>
+    <label class="rplabel" style="margin-top:10px">Payment method</label>
+    <div class="seg">${METHODS.map(m => `<button type="button" class="${PUR.method === m ? 'on' : ''}" onclick="PUR.method='${m}';drawPurCart()"><span>${PAY_ICON[m] || ''}</span>${m}</button>`).join('')}</div>
+    ${PUR.method !== 'Cash' ? `<div class="field"><label>Transaction ID / reference</label><input value="${esc(PUR.ref)}" oninput="PUR.ref=this.value"></div>` : ''}
+    <div class="fgrid"><div class="field"><label>Amount paid now ($)</label><input value="${paid}" inputmode="decimal" onchange="PUR.paid=n(this.value);drawPurCart()"></div><div class="field"><label>On credit (you owe)</label><input readonly value="${money(Math.max(0, total - paid))}" class="${total - paid > 0 ? 'red' : ''}"></div></div>
+    <div class="field"><label>Notes</label><input value="${esc(PUR.notes)}" oninput="PUR.notes=this.value" placeholder="e.g. Container #3"></div>
+    <button class="btn or block" onclick="savePurchase()" ${PUR.lines.length ? '' : 'disabled'}>📦 Receive stock · ${money(total)}</button>`;
+}
+function setPurQty(i, v){ v = Math.max(0, n(v)); if(v === 0) PUR.lines.splice(i, 1); else PUR.lines[i].qty = v; drawPurCart(); }
+async function savePurchase(){
+  if(!PUR.lines.length) return;
+  if(!PUR.supplier_id){ toast('Please choose the supplier (or add a new one)', true); return; }
+  const total = purTotal(), paid = Math.max(0, Math.min(PUR.paid == null ? total : n(PUR.paid), total)), lc = landed();
+  loading(true);
+  try {
+    const items = PUR.lines.map((l, i) => ({ product_id: l.product_id, name: l.name, qty: n(l.qty), unit_cost: n(l.cost), cost: PUR.spread ? lc[i] : n(l.cost) }));
+    const p = await ins('purchases', { supplier_id: PUR.supplier_id, invoice_no: PUR.invoice_no.trim(), date: PUR.date || today(), items, shipping: n(PUR.shipping), total, paid, method: PUR.method, ref: PUR.method === 'Cash' ? '' : PUR.ref.trim(), notes: PUR.notes.trim() });
+    for(const i of items){
+      const pr = byId('products', i.product_id), oq = Math.max(0, n(pr?.qty));
+      const avg = oq > 0 ? r2((oq * n(pr.cost) + i.qty * i.cost) / (oq + i.qty)) : i.cost; // weighted average cost
+      await changeStock(i.product_id, i.qty, avg);
+    }
+    resetPUR(); BUY_TAB = 'pur'; loading(false); go('buy'); toast('✅ Stock received and added');
+    setTimeout(() => showPurchase(p.id), 80);
+  } catch(e){ fail(e); }
+}
+
+/* ---------- Purchase voucher ---------- */
+function purchaseHTML(p){
+  const x = byId('suppliers', p.supplier_id), st = S.settings, bal = r2(n(p.total) - n(p.paid)), [stt, cls] = purStatus(p);
+  const sub = sum(p.items || [], i => n(i.qty) * n(i.unit_cost ?? i.cost));
+  const qr = qrSVG(`${st.shop_name || 'Maal Energy'}\nPurchase ${recNo('PO', p.no)}\nSupplier ${x ? x.name : ''}\nDate ${fmtD(p.date)}\nTotal ${money(p.total)}\nPaid ${money(p.paid)}`);
+  return `<div class="vch">${voucherHead('Purchase voucher · Goods received', recNo('PO', p.no), whenOf(p))}
+    <div class="vbody">
+      <div class="vparty">
+        <div><span class="vl">Supplier</span><b>${esc(x ? x.name : '—')}</b>${x?.address ? `<span>${esc(x.address)}</span>` : ''}${p.invoice_no ? `<span>Supplier invoice: <b style="display:inline">${esc(p.invoice_no)}</b></span>` : ''}</div>
+        <div class="right"><span class="vl">Payment</span><span class="vpill">${PAY_ICON[p.method] || ''} ${esc(p.method || 'Cash')}</span><span class="vstat ${cls}">${stt}</span></div>
+      </div>
+      <table class="vitems"><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit cost</th><th class="num">Amount</th></tr></thead><tbody>
+      ${(p.items || []).map(i => { const u = n(i.unit_cost ?? i.cost); return `<tr><td><b>${esc(i.name)}</b>${i.unit_cost != null && n(i.cost) !== u ? `<div class="vsn">Landed cost ${money(i.cost)} each</div>` : ''}</td><td class="num">${n(i.qty)}</td><td class="num">${money(u)}</td><td class="num"><b>${money(n(i.qty) * u)}</b></td></tr>`; }).join('')}
+      </tbody></table>
+      <div class="vfoot">
+        <div class="vqr">${qr}${qr ? '<span>Purchase details</span>' : ''}</div>
+        <div class="vtot">
+          <div><span>Items</span><span>${money(sub)}</span></div>
+          ${n(p.shipping) ? `<div><span>Shipping & charges</span><span>${money(p.shipping)}</span></div>` : ''}
+          <div class="vgrand"><span>Total</span><span>${money(p.total)}</span></div>
+          <div><span>Paid</span><span>${money(p.paid)}</span></div>
+          ${bal > 0 ? `<div class="vdue"><span>On credit</span><span>${money(bal)}</span></div>` : ''}
+        </div>
+      </div>
+      ${p.ref ? `<p class="vnote">Payment reference: ${esc(p.ref)}</p>` : ''}${p.notes ? `<p class="vnote">${esc(p.notes)}</p>` : ''}
+      <div class="vsign"><div><span></span>Received by</div><div><span></span>Checked by</div></div>
+    </div>
+    <div class="vthanks">Goods received into stock at ${esc(st.shop_name || 'Maal Energy')}.</div></div>`;
+}
+function purchaseText(p){
+  const x = byId('suppliers', p.supplier_id), st = S.settings;
+  let t = `*${st.shop_name || 'Maal Energy'}* — Purchase voucher\n${recNo('PO', p.no)} · ${whenOf(p)}\nSupplier: ${x ? x.name : ''}${p.invoice_no ? '\nSupplier invoice: ' + p.invoice_no : ''}\n\n`;
+  (p.items || []).forEach(i => { t += `• ${n(i.qty)} × ${i.name} @ ${money(i.unit_cost ?? i.cost)}\n`; });
+  if(n(p.shipping)) t += `Shipping & charges: ${money(p.shipping)}\n`;
+  t += `\n*Total: ${money(p.total)}*\nPaid: ${money(p.paid)}\n`;
+  if(n(p.total) - n(p.paid) > 0) t += `On credit: ${money(n(p.total) - n(p.paid))}\n`;
+  return t;
+}
+function showPurchase(id){
+  const p = byId('purchases', id); if(!p) return;
+  const x = byId('suppliers', p.supplier_id);
+  modal('Purchase voucher', purchaseHTML(p), { extra: voucherButtons(`purchaseHTML(byId('purchases','${id}'))`, x?.phone, purchaseText(p), `purchaseText(byId('purchases','${id}'))`) });
 }
 function deletePurchase(id){
   const p = byId('purchases', id);
-  confirmBox(`Delete this purchase (${money(p.total)})?<br><span class="sub">The items will be removed from stock.</span>`, async () => {
+  confirmBox(`Delete purchase <b>${recNo('PO', p.no)}</b> (${money(p.total)})?<br><span class="sub">The items will be removed from stock.</span>`, async () => {
     loading(true); for(const i of (p.items || [])) if(byId('products', i.product_id)) await changeStock(i.product_id, -n(i.qty));
     await del('purchases', id); render();
   });
 }
-function paySupplier(sid){
-  const s = byId('suppliers', sid), b = suppBalance(sid);
-  const F = [{ k:'amount', l:'Amount ($)', type:'number', req:true, def: b }, { k:'date', l:'Date', type:'date', def: today() }, { k:'note', l:'Note' }];
-  modal('Pay: ' + s.name, `<p style="margin-top:0">You owe: <b class="red">${money(b)}</b></p>` + formHTML(F), { onSave: () => guard(async () => { const o = readForm(F); if(o.amount <= 0) return false; await ins('supplier_payments', { ...o, supplier_id: sid }); render(); toast('✅ Payment recorded'); }) });
+function editSupplier(id, onCreated){
+  const s = id ? byId('suppliers', id) : {};
+  modal(id ? 'Edit supplier' : 'New supplier', formHTML(SUPF, s), { wide: true, onSave: () => guard(async () => {
+    const o = readForm(SUPF);
+    if(id) await upd('suppliers', id, o);
+    else { const r = await ins('suppliers', o); if(onCreated){ onCreated(r); toast('✅ Supplier added'); return; } }
+    render(); toast('✅ Saved');
+  }) });
 }
 
+function showSupplier(sid){
+  const x = byId('suppliers', sid), bal = suppBalance(sid);
+  const purs = S.purchases.filter(p => p.supplier_id === sid), pays = S.supplier_payments.filter(p => p.supplier_id === sid);
+  modal(x.name, `
+    <div class="stats"><div class="stat r"><div class="l">You owe</div><div class="v">${money(bal)}</div></div><div class="stat b"><div class="l">Total purchases</div><div class="v">${money(sum(purs,'total'))}</div><div class="s">${purs.length} purchases</div></div></div>
+    ${x.notes ? `<p class="sub" style="margin-top:0">${esc(x.notes)}</p>` : ''}
+    <p class="sub" style="margin-top:0">${esc([x.contact, x.phone ? '' : '', x.email, x.address, x.terms].filter(Boolean).join(' · '))}</p>
+    <h4 style="margin:10px 0 4px">Purchases</h4><div class="list">${purs.map(p => `<div class="row"><span>${fmtD(p.date)} · <span class="sub">${esc((p.items || []).map(i => n(i.qty) + '× ' + i.name).join(', ').slice(0, 60))}</span></span><span>${money(p.total)} ${n(p.total) - n(p.paid) > 0 ? `<span class="sub red">(unpaid ${money(n(p.total) - n(p.paid))})</span>` : ''} <button class="icon-btn" title="Voucher" onclick="showPurchase('${p.id}')">🧾</button></span></div>`).join('') || '<div class="sub">—</div>'}</div>
+    <h4 style="margin:14px 0 4px">Payments made</h4><div class="list">${pays.map(p => `<div class="row"><span>${fmtD(p.date)} · ${PAY_ICON[p.method] || ''} ${esc(p.method || 'Cash')} ${esc(p.note || '')}</span><span class="green">${money(p.amount)} <button class="icon-btn" title="Voucher" onclick="showSupplierPayment('${p.id}')">🧾</button><button class="icon-btn boss" onclick="deleteSupplierPayment('${p.id}','${sid}')">🗑️</button></span></div>`).join('') || '<div class="sub">—</div>'}</div>`,
+    { wide: true, extra: `<button class="btn sec" onclick="closeModal();newPurchase('${sid}')">+ Purchase</button>` + (bal > 0 ? `<button class="btn" onclick="paySupplier('${sid}')">Pay supplier</button>` : '') });
+}
+function deleteSupplierPayment(pid, sid){ confirmBox('Delete this payment?', async () => { await del('supplier_payments', pid); render(); setTimeout(() => showSupplier(sid), 50); }); }
 /* =====================================================
    11. EXPENSES
    ===================================================== */
@@ -1150,7 +1326,7 @@ VIEWS.exp = () => {
   <div class="pagehead"><h2>💸 Expenses</h2><div class="toolbar"><input class="inp" type="month" value="${EXP_M}" onchange="EXP_M=this.value||monthStr();render()" style="width:auto"><button class="btn" onclick="editExpense()">+ Expense</button></div></div>
   <div class="stats"><div class="stat r"><div class="l">Expenses this month</div><div class="v">${money(sum(list,'amount'))}</div></div>${byCat.map(([c, v]) => `<div class="stat"><div class="l">${esc(c)}</div><div class="v">${money(v)}</div></div>`).join('')}</div>
   <div class="tablewrap"><table class="t"><thead><tr><th>Date</th><th>Category</th><th class="hm">Note</th><th class="num">Amount</th><th></th></tr></thead><tbody>
-  ${list.map(e => `<tr><td>${fmtD(e.date)}</td><td>${esc(e.category)}</td><td class="hm">${esc(e.note || '')}</td><td class="num"><b>${money(e.amount)}</b></td><td class="act"><button class="icon-btn" onclick="editExpense('${e.id}')">✏️</button><button class="icon-btn" onclick="deleteExpense('${e.id}')">🗑️</button></td></tr>`).join('') || '<tr><td colspan="5" class="empty">No expenses this month</td></tr>'}
+  ${list.map(e => `<tr><td>${fmtD(e.date)}</td><td>${esc(e.category)}</td><td class="hm">${esc(e.note || '')}</td><td class="num"><b>${money(e.amount)}</b></td><td class="act"><button class="icon-btn" onclick="editExpense('${e.id}')">✏️</button><button class="icon-btn boss" onclick="deleteExpense('${e.id}')">🗑️</button></td></tr>`).join('') || '<tr><td colspan="5" class="empty">No expenses this month</td></tr>'}
   </tbody></table></div>`;
 };
 function editExpense(id){ const e = id ? byId('expenses', id) : {}; modal(id ? 'Edit expense' : 'New expense', formHTML(EXPF, e), { onSave: () => guard(async () => { const o = readForm(EXPF); if(id) await upd('expenses', id, o); else await ins('expenses', o); render(); toast('✅ Saved'); }) }); }
@@ -1214,18 +1390,58 @@ const SETF = [
 VIEWS.set = () => `
   <div class="pagehead"><h2>⚙️ Settings</h2></div>
   <div class="grid2">
-    <div class="card"><h3>Shop details</h3>${formHTML(SETF, S.settings)}<button class="btn" onclick="saveSettings()">Save</button></div>
     <div>
-      <div class="card"><h3>App</h3><p class="sub" style="margin-top:0">In the real app this card installs Maal Energy on the phone or computer, like a normal app.</p></div>
-      <div class="card"><h3>Backup</h3><p class="sub" style="margin-top:0">Your data is stored in Supabase. As an extra copy, download a backup (JSON) every month and keep it in Google Drive.</p><button class="btn sec" onclick="toast('Backup download works in the real app')">⬇️ Download backup</button></div>
+      ${isBoss() ? `<div class="card"><h3>Shop details</h3>${formHTML(SETF, S.settings)}<button class="btn" onclick="saveSettings()">Save</button></div>` : ''}
+      ${staffCard()}
+    </div>
+    <div>
+      <div class="card"><h3>App</h3><p class="sub" style="margin-top:0">${isStandalone() ? '✅ Installed and running as an app.' : 'Install Maal Energy on this phone or computer so it opens like a normal app.'}</p>${isStandalone() ? '' : '<button class="btn or" onclick="installApp()">📲 Install app</button>'}</div>
+      <div class="card boss"><h3>Backup</h3><p class="sub" style="margin-top:0">Your data is stored in Supabase. As an extra copy, download a backup (JSON) every month and keep it in Google Drive.</p><button class="btn sec" onclick="downloadBackup()">⬇️ Download backup</button></div>
       <div class="card"><h3>Password</h3><div class="field"><label>New password</label><input id="newPass" type="password" autocomplete="new-password"></div><button class="btn sec" onclick="changePass()">Change password</button></div>
-      <div class="card"><h3>Account</h3><p class="sub" style="margin-top:0">${esc(USER?.email || '')}</p><button class="btn red" onclick="logout()">Sign out</button></div>
+      <div class="card"><h3>Account</h3><p class="sub" style="margin-top:0"><b>${esc(meName())}</b> · ${ROLES[ROLE] || ''}<br>${esc(USER?.email || '')}</p><button class="btn red" onclick="logout()">Sign out</button></div>
     </div>
   </div>`;
+function staffCard(){
+  if(ROLE !== 'owner') return '';
+  const list = S.members.slice().sort((a, b) => Object.keys(ROLES).indexOf(a.role) - Object.keys(ROLES).indexOf(b.role) || (a.name || '').localeCompare(b.name || ''));
+  return `<div class="card"><h3>👥 Staff & roles</h3>
+    <div class="list">${list.map(m => `<div class="row"><span style="display:flex;gap:10px;align-items:center"><span class="av" style="width:36px;height:36px;font-size:13px">${esc((m.name || m.email).slice(0, 2).toUpperCase())}</span><span><b>${esc(m.name || m.email)}</b>${m.user_id === USER.id ? ' <span class="sub">(you)</span>' : ''}<br><span class="sub">${esc(m.email)}${m.user_id ? '' : ' · has not signed in yet'}</span></span></span><span style="white-space:nowrap"><span class="badge ${!m.active ? 'err' : m.role === 'owner' ? 'warn' : 'blue'}">${ROLES[m.role] || m.role}${m.active ? '' : ' · off'}</span>${m.user_id === USER.id ? '' : `<button class="icon-btn" onclick="editMember('${esc(m.email)}')">✏️</button>`}</span></div>`).join('')}</div>
+    <button class="btn" style="margin-top:10px" onclick="editMember()">+ Add staff</button>
+    <details style="margin-top:12px"><summary class="sub" style="cursor:pointer">How to add a staff member</summary><ol class="sub" style="padding-left:18px;margin:8px 0 0">
+      <li>Supabase → Authentication → Users → <b>Add user</b> (their email + a password, tick Auto Confirm). Or <b>Invite user</b> to email them a link.</li>
+      <li>Here, tap <b>+ Add staff</b> with the same email and choose their role.</li>
+      <li>Send them the app link. They sign in with that email and password.</li></ol></details></div>`;
+}
+const MEMF = () => [
+  { k:'name', l:'Name', req:true },
+  { k:'email', l:'Email (their login)', type:'email', req:true },
+  { k:'role', l:'Role', type:'select', opts: Object.entries(ROLES).map(([k, v]) => [k, v]) },
+  { k:'active', l:'Active (can sign in)', type:'check', def: true }
+];
+function editMember(email){
+  const m = email ? S.members.find(x => x.email === email) : { role: 'sales', active: true }, F = MEMF();
+  modal(email ? 'Edit staff' : 'Add staff', formHTML(F, m) + `<div class="list" style="margin-top:6px">${Object.entries(ROLE_INFO).map(([k, v]) => `<div class="row"><b>${ROLES[k]}</b><span class="sub" style="text-align:right;max-width:70%">${v}</span></div>`).join('')}</div>`,
+    { extra: email ? `<button class="btn ghost" style="color:var(--err)" onclick="removeMember('${esc(email)}')">Remove</button>` : '', onSave: () => guard(async () => {
+      const o = readForm(F); o.email = o.email.toLowerCase();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.email)){ toast('Enter a valid email', true); return false; }
+      if(!email && S.members.some(x => x.email === o.email)){ toast('This email is already a staff member', true); return false; }
+      const q = email ? db.from('members').update({ name: o.name, role: o.role, active: o.active }).eq('email', email) : db.from('members').insert(o);
+      const { data, error } = await q.select().single(); if(error) throw error;
+      const i = S.members.findIndex(x => x.email === data.email); if(i >= 0) S.members[i] = data; else S.members.push(data);
+      render(); toast('✅ ' + (email ? 'Staff updated' : 'Staff added — now create their login in Supabase'));
+    }) });
+  if(email) $('f_email').readOnly = true;
+}
+function removeMember(email){
+  confirmBox(`Remove <b>${esc(email)}</b> from the shop?<br><span class="sub">They will no longer be able to open the app. Their past sales stay.</span>`, async () => {
+    const { error } = await db.from('members').delete().eq('email', email); if(error) throw error;
+    S.members = S.members.filter(x => x.email !== email); render(); toast('Staff removed');
+  }, 'Yes, remove');
+}
 async function saveSettings(){
   await guard(async () => {
     const o = readForm(SETF); loading(true);
-    const { data, error } = await db.from('settings').update({ ...o, updated_at: new Date().toISOString() }).eq('user_id', USER.id).select().single();
+    const { data, error } = await db.from('settings').update({ ...o, updated_at: new Date().toISOString() }).eq('user_id', S.settings.user_id).select().single();
     loading(false); if(error) throw error; S.settings = data; toast('✅ Settings saved');
   }).catch(fail);
 }
@@ -1242,7 +1458,7 @@ async function changePass(){
 let INSTALL_EVT = null;
 const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
-function showInstall(){ return; document.querySelectorAll('.installBtn').forEach(b => b.classList.toggle('hide', isStandalone() || (!INSTALL_EVT && !isIOS()))); }
+function showInstall(){ document.querySelectorAll('.installBtn').forEach(b => b.classList.toggle('hide', isStandalone() || (!INSTALL_EVT && !isIOS()))); }
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL_EVT = e; showInstall(); });
 window.addEventListener('appinstalled', () => { INSTALL_EVT = null; showInstall(); toast('✅ Maal Energy installed'); });
 async function installApp(){
@@ -1254,7 +1470,7 @@ async function installApp(){
 
 /* ---------- Start ---------- */
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
-
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 init().catch(e => { $('login').classList.remove('hide'); fail(e); });
 </script>
 </body>
