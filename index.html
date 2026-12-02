@@ -395,7 +395,7 @@ const S = {settings:{}}; TABLES.forEach(t => S[t] = []);
 let USER = null, ROLE = null, RECOVERY = false, AUTH_MODE = 'in';
 const ROLES = { owner: 'Owner', manager: 'Manager', sales: 'Sales', technician: 'Technician' };
 const ROLE_INFO = { owner: 'Everything, including staff and roles', manager: 'Everything except staff and roles', sales: 'Sell, customers, payments, installations, warranty. Cannot see cost, profit, purchases, expenses or reports, and cannot delete', technician: 'Installations, warranty, load calculator and stock view' };
-const ACCESS = { sales: ['dash','pos','sales','quotes','stock','pkgs','cust','calc','jobs','warr','set'], technician: ['dash','stock','calc','jobs','warr','set'] };
+const ACCESS = { sales: ['dash','pos','sales','quotes','stock','pkgs','cust','debt','calc','jobs','warr','set'], technician: ['dash','stock','calc','jobs','warr','set'] };
 const canSee = p => !ACCESS[ROLE] || ACCESS[ROLE].includes(p === 'newbuy' ? 'buy' : p === 'newquote' ? 'quotes' : p);
 const isBoss = () => ROLE === 'owner' || ROLE === 'manager';
 const meName = () => (S.members.find(m => m.user_id === USER?.id) || {}).name || USER?.email || '';
@@ -408,7 +408,7 @@ const CLAIM_ST = ['Open','Repaired','Replaced','Rejected'];
 
 const PAGES = [
   ['dash','🏠','Dashboard'],['pos','🛒','New sale'],['sales','🧾','Sales'],['quotes','📝','Quotations'],['stock','📦','Stock'],
-  ['pkgs','🎁','Packages'],['cust','👥','Customers'],['calc','🔆','Load calculator'],['jobs','🔧','Installations'],
+  ['pkgs','🎁','Packages'],['cust','👥','Customers'],['debt','💵','Debts & payments'],['calc','🔆','Load calculator'],['jobs','🔧','Installations'],
   ['warr','🛡️','Warranty'],['buy','🚚','Purchases'],['exp','💸','Expenses'],['rep','📊','Reports'],['set','⚙️','Settings']
 ];
 
@@ -1053,6 +1053,24 @@ VIEWS.cust = () => {
   <div class="tablewrap"><table class="t"><thead><tr><th>Name</th><th class="hm">Phone</th><th class="num">Balance</th><th></th></tr></thead><tbody>
   ${list.map(c => `<tr><td><a href="#" onclick="showCustomer('${c.id}');return false"><b>${esc(c.name)}</b></a><div class="sub">${esc(c.address||'')}</div></td><td class="hm">${esc(c.phone||'')}</td><td class="num">${c.bal > 0 ? `<b class="red">${money(c.bal)}</b>` : c.bal < 0 ? `<span class="green">+${money(-c.bal)}</span>` : '—'}</td><td class="act">${c.bal > 0 ? `<button class="btn sm" onclick="receivePayment('${c.id}')">Receive payment</button>` : ''}<button class="icon-btn" onclick="showCustomer('${c.id}')">📄</button><button class="icon-btn" onclick="editCustomer('${c.id}')">✏️</button></td></tr>`).join('') || '<tr><td colspan="4" class="empty">No customers found</td></tr>'}
   </tbody></table></div>`;
+};
+let DEBT_Q = '';
+VIEWS.debt = () => {
+  const q = DEBT_Q.toLowerCase();
+  const all = S.customers.map(c => ({ ...c, bal: custBalance(c.id) })).filter(c => c.bal > 0);
+  const list = all.filter(c => !q || (c.name + ' ' + (c.phone||'')).toLowerCase().includes(q)).sort((a, b) => b.bal - a.bal);
+  const recent = [...S.payments].sort((a, b) => String(b.date + (b.created_at||'')).localeCompare(String(a.date + (a.created_at||'')))).slice(0, 15);
+  return `
+  <div class="pagehead"><h2>💵 Debts &amp; payments</h2></div>
+  <div class="stats"><div class="stat r"><div class="l">Total owed to you</div><div class="v">${money(sum(all, 'bal'))}</div><div class="s">${all.length} customers with debt</div></div><div class="stat g"><div class="l">Received this month</div><div class="v">${money(sum(S.payments.filter(p => String(p.date).slice(0, 7) === today().slice(0, 7)), 'amount'))}</div></div></div>
+  <div class="toolbar" style="margin-bottom:12px"><input class="inp" placeholder="🔍 Customer name or phone…" value="${esc(DEBT_Q)}" oninput="DEBT_Q=this.value" onchange="render()" style="flex:1"></div>
+  <div class="card"><h3>Customers who owe</h3><p class="sub" style="margin-top:0">Tap <b>Receive payment</b> when a customer pays part or all of their debt — the balance goes down automatically and a receipt is made.</p>
+  <div class="tablewrap"><table class="t"><thead><tr><th>Customer</th><th class="num">Balance due</th><th></th></tr></thead><tbody>
+  ${list.map(c => `<tr><td><a href="#" onclick="showCustomer('${c.id}');return false"><b>${esc(c.name)}</b></a><div class="sub">${esc(c.address||'')}</div></td><td class="num"><b class="red">${money(c.bal)}</b></td><td class="act"><button class="btn sm" onclick="receivePayment('${c.id}')">💵 Receive</button></td></tr>`).join('') || '<tr><td colspan="3" class="empty">No customer owes you money 🎉</td></tr>'}
+  </tbody></table></div></div>
+  <div class="card"><h3>Recent payments received</h3><div class="tablewrap"><table class="t"><thead><tr><th>Date</th><th>Customer</th><th class="num">Amount</th><th class="num hm">Balance after</th><th></th></tr></thead><tbody>
+  ${recent.map(p => { const c = byId('customers', p.customer_id); return `<tr><td>${fmtD(p.date)}</td><td>${esc(c ? c.name : '—')}<div class="sub">${esc(p.method || '')}</div></td><td class="num"><b class="green">${money(p.amount)}</b></td><td class="num hm">${p.balance_after != null ? money(p.balance_after) : ''}</td><td class="act"><button class="icon-btn" onclick="showPayment('${p.id}')">🧾</button></td></tr>`; }).join('') || '<tr><td colspan="5" class="empty">No payments yet</td></tr>'}
+  </tbody></table></div></div>`;
 };
 function editCustomer(id, fromPOS){
   const c = id ? byId('customers', id) : {};
