@@ -164,16 +164,16 @@ table.t td.act{text-align:right;white-space:nowrap}
 .docfit{overflow:hidden;width:100%}
 .docfit .a4{transform-origin:top left}
 .a4{width:794px;background:#fff;color:#1b2433;font:13px/1.45 Arial,Helvetica,sans-serif;padding:34px 40px 26px;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.a4 .dh{display:flex;align-items:flex-start;gap:18px}
-.a4 .dlogo{width:118px;flex:none}.a4 .dlogo img{width:100%;display:block}
-.a4 .dname{flex:1;min-width:0}
-.a4 .dnrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.a4 .dh{display:grid;grid-template-columns:150px 1fr 150px;align-items:start;gap:10px}
+.a4 .dlogo{width:84px;margin:-16px 0 0 -10px}.a4 .dlogo img{width:100%;display:block}
+.a4 .dname{min-width:0;text-align:center;padding-top:2px}
+.a4 .dh .dtag{justify-self:end;text-align:center}
 .a4 h1{margin:0;font-size:30px;line-height:1.1;letter-spacing:.3px;color:#0B3FA8;font-weight:800}
 .a4 .dtag{background:#FF8A00;color:#fff;font-size:21px;font-weight:700;padding:12px 18px;white-space:nowrap}
 .a4 .dtel{color:#0B3FA8;font-weight:700;margin-top:10px;font-size:13.5px}
 .a4 .dacc{color:#e67a00;font-weight:700;margin-top:3px;font-size:13.5px}
 .a4 .dslog{color:#6b7484;font-style:italic;margin-top:3px}
-.a4 .dbar{height:10px;background:#0B3FA8;margin:16px 0 14px}
+.a4 .dbar{height:3px;background:#b9cdef;border-radius:2px;margin:16px 0 14px}
 .a4 .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
 .a4 .dsec{background:#e6eefa;color:#0B3FA8;font-weight:800;padding:4px 6px}
 .a4 .drow{display:flex;gap:6px;border-bottom:1px solid #d5deec;padding:3px 6px;min-height:23px}
@@ -197,6 +197,43 @@ table.t td.act{text-align:right;white-space:nowrap}
 .a4 .dprep{display:flex;gap:30px;margin-top:20px;font-weight:700}
 .a4 .dline{display:inline-block;min-width:190px;border-bottom:1px solid #444;font-weight:400;padding:0 4px}
 .a4 .dfoot{background:#e6eefa;color:#0B3FA8;font-weight:700;padding:6px 10px;margin-top:18px}
+
+/* calm payment voucher */
+.a4.pv{padding:0 0 26px;font-family:"Helvetica Neue",Arial,sans-serif;color:#1f2633}
+.pv .ptop{height:3px;background:#b9cdef}
+.pv .phead{display:grid;grid-template-columns:70px 1fr auto;align-items:center;gap:16px;padding:22px 44px 18px;border-bottom:1px solid #e6e9ef}
+.pv .phead img{width:70px;display:block}
+.pv .pshop b{display:block;font-size:21px;letter-spacing:1.5px;color:#0B3FA8}
+.pv .pshop span{display:block;font-size:12px;color:#8a93a3;margin-top:2px}
+.pv .pno{text-align:right}.pv .pno span{display:block;font-size:11px;letter-spacing:2px;color:#8a93a3}.pv .pno b{font-size:17px;letter-spacing:.5px}
+.pv .pamt{text-align:center;padding:34px 44px 28px}
+.pv .pamt span{display:block;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#8a93a3}
+.pv .pamt b{display:block;font-size:50px;font-weight:300;color:#0B3FA8;margin:6px 0 4px;letter-spacing:-.5px}
+.pv .pamt em{font-size:13.5px;color:#5c6577}
+.pv .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;margin:0 44px;border-top:1px solid #e6e9ef}
+.pv .pr{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #eef0f4;font-size:13.5px}
+.pv .pr span{color:#8a93a3}.pv .pr b{font-weight:600;text-align:right}
+.pv .pok{color:#1d7a46}
+.pv .pnote{margin:16px 44px 0;font-size:13px;color:#5c6577;border-left:2px solid #0B3FA8;padding:2px 0 2px 12px}
+.pv .pfoot{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;margin:38px 44px 0}
+.pv .psign{display:flex;gap:40px;flex:1}.pv .psign div{flex:1;font-size:12px;color:#8a93a3}.pv .psign i{display:block;border-bottom:1px solid #c5cbd6;height:36px;margin-bottom:6px}
+.pv .pqr svg{width:72px;height:72px;display:block;opacity:.85}
+.pv .pbottom{margin:30px 44px 0;padding-top:14px;border-top:1px solid #e6e9ef;text-align:center;font-size:11.5px;line-height:1.7;color:#8a93a3}
+
+.pv.md .pshop span+span{margin-top:1px}
+.pv .mdmeta{margin-top:22px}
+.pv .mdmeta>div{min-width:0}
+.pv table.mit{width:calc(100% - 88px);margin:26px 44px 0;border-collapse:collapse;font-size:13.5px}
+.pv .mit th{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#8a93a3;font-weight:600;text-align:left;padding:0 6px 10px;border-bottom:1.5px solid #1f2633}
+.pv .mit td{padding:11px 6px;border-bottom:1px solid #eef0f4;vertical-align:top}
+.pv .mit .r{text-align:right;white-space:nowrap}.pv .mit .mut{color:#a3aab7}
+.pv .msub{font-size:11.5px;color:#8a93a3;margin-top:2px}
+.pv .mtot{display:grid;grid-template-columns:1fr 300px;gap:30px;margin:18px 44px 0;align-items:start}
+.pv .mtr>div{display:flex;justify-content:space-between;gap:10px;padding:5px 6px;font-size:13.5px;color:#5c6577}
+.pv .mtr .mg{border-top:1.5px solid #1f2633;margin-top:6px;padding-top:12px;color:#1f2633;align-items:baseline}
+.pv .mtr .mg span{font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#8a93a3}.pv .mtr .mg b{font-size:26px;font-weight:600;color:#0B3FA8}
+.pv .mtr .mw{display:block!important;text-align:right;font-size:11.5px;font-style:italic;color:#8a93a3;padding-top:0!important}
+.pv .mtr .mdue{color:#b3261e;font-weight:600}.pv .mtr .mok{color:#1d7a46;font-weight:600}
 @media print{#printArea .a4{width:100%;padding:0;transform:none!important}}
 /* ---------- Vouchers (modern receipts) ---------- */
 .vch{max-width:460px;margin:0 auto;background:#fff;border:1px solid var(--border);border-radius:18px;overflow:hidden;font-size:13.5px;color:#18223a;box-shadow:0 8px 24px rgba(11,63,168,.08);-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -409,8 +446,14 @@ async function fetchAll(t){
   }
   return all;
 }
+let DB_MISSING = [];
 async function loadAll(){
-  const res = await Promise.all(TABLES.map(fetchAll));
+  DB_MISSING = [];
+  const res = await Promise.all(TABLES.map(t => fetchAll(t).catch(e => {
+    const msg = String(e?.message || e), code = e?.code || '';
+    if(code === '42P01' || code === 'PGRST205' || code === '42501' || /does not exist|schema cache|permission denied/i.test(msg)){ DB_MISSING.push(t); return []; }
+    throw e;
+  })));
   res.forEach((rows, i) => S[TABLES[i]] = rows);
   const st = await db.from('settings').select('*').order('updated_at', { ascending: true }).limit(1);
   if(st.error) throw st.error;
@@ -539,10 +582,12 @@ async function boot(){
     await loadAll();
   }
   catch(e){
-    const at = loadCache();
-    if(!at || !ROLE){ fail(e); return; }
-    toast('📴 Offline — showing data saved ' + new Date(at).toLocaleString() + '. New changes need internet.', true);
+    const network = !navigator.onLine || e instanceof TypeError || /fetch|network|load failed/i.test(String(e?.message || e));
+    const at = network ? loadCache() : null;
+    if(!at || !ROLE){ fail(e); if(!ROLE) return; }
+    else toast('📴 No connection — showing data saved ' + new Date(at).toLocaleString() + '. New changes need internet.', true);
   }
+  if(DB_MISSING.length) setTimeout(() => toast('⚠️ Database update needed — run the latest SQL in Supabase. Missing: ' + DB_MISSING.join(', '), true), 600);
   loading(false);
   $('app').classList.remove('hide');
   document.body.className = 'role-' + ROLE;
@@ -1535,15 +1580,16 @@ const accLine = () => [ST('bank_account') && 'ACC : ' + ST('bank_account'), ST('
 const payAccounts = () => [ST('zaad') && 'Zd/' + ST('zaad'), ST('edahab') && 'Ed/' + ST('edahab'), ST('bank_account') && 'Bank ' + ST('bank_account')].filter(Boolean).join('   ');
 const nameOfUser = uid => { const m = S.members.find(x => x.user_id && x.user_id === uid); return m ? (m.name || m.email) : ''; };
 
-function docHTML(d){
+function classicDoc(d){
   const shop = (S.settings.shop_name || 'Maal Energy');
   const rows = (d.items || []).map((it, i) => `<tr><td class="c">${i + 1}</td><td>${esc(it.d)}${it.sub ? `<div class="dsub">${it.sub}</div>` : ''}</td><td class="c">${it.q === '' ? '' : n(it.q).toFixed(2)}</td><td class="r">${it.p === '' ? '' : money(it.p)}</td><td class="r amt">${money(it.a)}</td></tr>`);
   for(let i = rows.length; i < (d.minRows ?? 6); i++) rows.push(`<tr><td class="c">${i + 1}</td><td></td><td></td><td></td><td class="r amt">${money(0)}</td></tr>`);
   return `<div class="a4" data-file="${esc((shop + ' ' + d.title + ' ' + d.no).replace(/[^A-Za-z0-9\- ]/g, '').trim().replace(/\s+/g, '-'))}">
     <div class="dh">
       <div class="dlogo"><img src="maal-energy-logo.png" alt=""></div>
-      <div class="dname"><div class="dnrow"><h1>${esc(shop.toUpperCase())}</h1><div class="dtag">${esc(d.title)}</div></div>
+      <div class="dname"><h1>${esc(shop.toUpperCase())}</h1>
         ${telLine() ? `<div class="dtel">Tel: ${esc(telLine())}</div>` : ''}${accLine() ? `<div class="dacc">${esc(accLine())}</div>` : ''}${ST('tagline') ? `<div class="dslog">${esc(ST('tagline'))}</div>` : ''}</div>
+      <div class="dtag">${esc(d.title)}</div>
     </div>
     <div class="dbar"></div>
     <div class="dgrid">
@@ -1569,13 +1615,14 @@ function docHTML(d){
 function docFrame(html){ return `<div class="docfit">${html}</div>`; }
 function fitDocs(){ document.querySelectorAll('.docfit').forEach(w => { const a = w.firstElementChild; if(!a) return; const s = Math.min(1, w.clientWidth / 794); a.style.transform = `scale(${s})`; w.style.height = Math.ceil(a.offsetHeight * s) + 'px'; }); }
 window.addEventListener('resize', fitDocs);
-const termsRows = extra => [['Account :', esc(payAccounts())], ['Tele :', esc([ST('phone'), ST('phone2')].filter(Boolean).join(' / '))], ...(extra || [])].filter(r => r[1]);
+const termsRows = extra => [['Tele :', esc([ST('phone'), ST('phone2')].filter(Boolean).join(' / '))], ...(extra || [])].filter(r => r[1]);
 
 /* sales receipt / invoice */
 function receiptHTML(s){
+  if(docStyle('sales') === 'modern') return salesCompact(s);
   const c = s.customer_id ? byId('customers', s.customer_id) : null, bal = r2(n(s.total) - n(s.paid)), [stt] = statusOf(s.total, s.paid);
   const sub = sum(s.items || [], i => n(i.qty) * n(i.price)), by = nameOfUser(s.user_id);
-  return docHTML({ title: bal > 0 ? 'Invoice' : 'Receipt', no: recNo('INV', s.no),
+  return docHTML({ kind: 'sales', title: bal > 0 ? 'Invoice' : 'Receipt', no: recNo('INV', s.no),
     leftTitle: 'CUSTOMER DETAILS', left: [['Client :', esc(c ? c.name : 'Walk-in customer')], ['Address :', esc(c?.address || '')], ['Served by :', esc(by)]],
     rightTitle: bal > 0 ? 'INVOICE DETAILS' : 'RECEIPT DETAILS', right: [['Invoice No. :', recNo('INV', s.no)], ['Date :', whenOf(s)], ['Payment :', esc(s.method) + ' · <b>' + stt + '</b>'], ['Currency :', '$ (USD)']],
     items: (s.items || []).map(i => ({ d: i.name, sub: [i.pkg && '🎁 ' + esc(i.pkg), (i.serials || []).length && 'S/N ' + esc(i.serials.join(', ')), n(i.warranty_months) && `Warranty ${i.warranty_months} months · until ${fmtD(addMonths(s.date, i.warranty_months).toISOString().slice(0, 10))}`].filter(Boolean).join(' · '), q: i.qty, p: i.price, a: n(i.qty) * n(i.price) })),
@@ -1585,11 +1632,80 @@ function receiptHTML(s){
     prepared: by, qr: qrSVG(`${S.settings.shop_name || 'Maal Energy'}\n${recNo('INV', s.no)}\n${fmtDay(s.date)}\nTotal ${money(s.total)}\nPaid ${money(s.paid)}\n${stt}`) });
 }
 /* payment receipt (customer) / payment voucher (supplier) */
-function payVoucherHTML(p, kind){
+/* ---------- Payment receipt / voucher (calm design) ---------- */
+function amountWords(v){
+  const a = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  const b = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+  const w = x => x < 20 ? a[x] : x < 100 ? b[Math.floor(x / 10)] + (x % 10 ? '-' + a[x % 10] : '') : x < 1000 ? a[Math.floor(x / 100)] + ' hundred' + (x % 100 ? ' and ' + w(x % 100) : '') : x < 1e6 ? w(Math.floor(x / 1000)) + ' thousand' + (x % 1000 ? (x % 1000 < 100 ? ' and ' : ' ') + w(x % 1000) : '') : w(Math.floor(x / 1e6)) + ' million' + (x % 1e6 ? ' ' + w(x % 1e6) : '');
+  const d = Math.floor(Math.abs(n(v))), c = Math.round((Math.abs(n(v)) - d) * 100);
+  const s = (d ? w(d) : 'zero') + ' dollar' + (d === 1 ? '' : 's') + (c ? ' and ' + w(c) + ' cent' + (c === 1 ? '' : 's') : '') + ' only';
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/* ---------- Document styles: Classic / Modern ---------- */
+const DOC_STYLE_DEF = { sales: 'classic', quote: 'classic', purchase: 'classic', pay: 'modern' };
+function docStyle(k){ try { return (JSON.parse(localStorage.getItem('maalDocStyle') || '{}')[k]) || DOC_STYLE_DEF[k] || 'classic'; } catch(e){ return DOC_STYLE_DEF[k] || 'classic'; } }
+let LAST_DOC = null;
+function toggleDocStyle(k){
+  let m = {}; try { m = JSON.parse(localStorage.getItem('maalDocStyle') || '{}'); } catch(e){}
+  m[k] = docStyle(k) === 'modern' ? 'classic' : 'modern';
+  try { localStorage.setItem('maalDocStyle', JSON.stringify(m)); } catch(e){}
+  if(LAST_DOC) LAST_DOC();
+}
+const styleBtn = k => `<button class="btn ghost" onclick="toggleDocStyle('${k}')">🎨 ${docStyle(k) === 'modern' ? 'Classic' : 'Modern'} style</button>`;
+function docHTML(d){ return docStyle(d.kind) === 'modern' ? modernDoc(d) : classicDoc(d); }
+function modernDoc(d){
+  const shop = S.settings.shop_name || 'Maal Energy';
+  const meta = rows => rows.filter(r => r[1] !== '' && r[1] != null).map(([l, v]) => `<div class="pr"><span>${l.replace(/\s*:\s*$/, '')}</span><b>${v}</b></div>`).join('');
+  const grandVal = String(d.grand[1]);
+  return `<div class="a4 pv md" data-file="${esc((shop + ' ' + d.title + ' ' + d.no).replace(/[^A-Za-z0-9\- ]/g, '').trim().replace(/\s+/g, '-'))}">
+    <div class="ptop"></div>
+    <div class="phead">
+      <img src="maal-energy-logo.png" alt="">
+      <div class="pshop"><b>${esc(shop.toUpperCase())}</b>${ST('tagline') ? `<span>${esc(ST('tagline'))}</span>` : ''}${telLine() ? `<span>Tel ${esc(telLine())}</span>` : ''}</div>
+      <div class="pno"><span>${esc(d.title.toUpperCase())}</span><b>${esc(d.no)}</b></div>
+    </div>
+    <div class="pgrid mdmeta"><div>${meta(d.left)}</div><div>${meta(d.right)}</div></div>
+    <table class="mit"><thead><tr><th style="width:34px">#</th><th>${d.descLabel || 'Description'}</th><th class="r" style="width:60px">Qty</th><th class="r" style="width:105px">${d.priceLabel || 'Price'}</th><th class="r" style="width:115px">Amount</th></tr></thead>
+      <tbody>${(d.items || []).map((it, i) => `<tr><td class="mut">${i + 1}</td><td>${esc(it.d)}${it.sub ? `<div class="msub">${it.sub}</div>` : ''}</td><td class="r">${it.q === '' ? '' : n(it.q)}</td><td class="r">${it.p === '' ? '' : money(it.p)}</td><td class="r"><b>${money(it.a)}</b></td></tr>`).join('')}</tbody></table>
+    <div class="mtot">
+      <div class="mtl">${d.notes ? `<div class="pnote" style="margin:0">${esc(d.notes)}</div>` : ''}</div>
+      <div class="mtr">${(d.totals || []).filter(([, v]) => v !== money(0)).map(([l, v]) => `<div><span>${l}</span><span>${v}</span></div>`).join('')}
+        <div class="mg"><span>${d.grand[0].charAt(0) + d.grand[0].slice(1).toLowerCase()}</span><b>${grandVal}</b></div>
+        <div class="mw">${esc(amountWords(n(grandVal.replace(/[^0-9.\-]/g, ''))))}</div>
+        ${(d.after || []).map(([l, v, c]) => `<div class="${c === 'due' ? 'mdue' : c === 'okk' ? 'mok' : ''}"><span>${l}</span><span>${v}</span></div>`).join('')}</div>
+    </div>
+    <div class="pfoot">
+      <div class="psign">${(d.sign || [['Prepared by', d.prepared || '']]).map(([l, v]) => `<div><i></i>${l}${v ? ': ' + esc(v) : ''}</div>`).join('')}</div>
+      <div class="pqr">${d.qr || ''}</div>
+    </div>
+    <div class="pbottom">${(d.terms || []).map(([l, v]) => `${l.replace(/\s*:\s*$/, '')}: ${v}`).join('   ·   ')}<br>${esc(d.thanks || '')} — ${esc(ST('footer_line'))}</div>
+  </div>`;
+}
+function salesCompact(s){
+  const c = s.customer_id ? byId('customers', s.customer_id) : null, shop = S.settings.shop_name || 'Maal Energy';
+  const bal = r2(n(s.total) - n(s.paid)), [stt] = statusOf(s.total, s.paid), no = recNo('INV', s.no), by = nameOfUser(s.user_id);
+  const row = (l, v) => `<div class="pr"><span>${l}</span><b>${v}</b></div>`;
+  const qr = qrSVG(`${shop}\n${no}\n${fmtDay(s.date)}\nTotal ${money(s.total)}\nPaid ${money(s.paid)}\n${stt}`);
+  return `<div class="a4 pv sc" data-file="${esc((shop + ' Receipt ' + no).replace(/[^A-Za-z0-9\- ]/g, '').trim().replace(/\s+/g, '-'))}">
+    <div class="ptop"></div>
+    <div class="phead"><img src="maal-energy-logo.png" alt=""><div class="pshop"><b>${esc(shop.toUpperCase())}</b>${ST('tagline') ? `<span>${esc(ST('tagline'))}</span>` : ''}</div><div class="pno"><span>${bal > 0 ? 'INVOICE' : 'RECEIPT'}</span><b>${no}</b></div></div>
+    <div class="pamt"><span>Amount paid</span><b>${money(s.paid)}</b><em>${esc(amountWords(s.paid))}</em></div>
+    <div class="pgrid">
+      ${row('Customer', esc(c ? c.name : 'Walk-in customer'))}${row('Date', whenOf(s))}
+      ${row('Invoice total', money(s.total))}${row('Payment method', esc(s.method))}
+      ${row('Balance due', bal > 0 ? `<span style="color:#b3261e">${money(bal)}</span>` : '<span class="pok">Fully paid ✓</span>')}${row('Status', stt)}
+    </div>
+    <div class="pfoot"><div class="psign"><div><i></i>Served by${by ? ': ' + esc(by) : ''}</div><div><i></i>Customer</div></div><div class="pqr">${qr}</div></div>
+    <div class="pbottom">${esc(telLine() ? 'Tel ' + telLine() : '')}<br>${esc(S.settings.receipt_note || 'Thank you for your business!')} — ${esc(ST('footer_line'))}</div>
+  </div>`;
+}
+function payVoucherHTML(p, kind){ return docStyle('pay') === 'modern' ? payModern(p, kind) : payClassic(p, kind); }
+function payClassic(p, kind){
   const supp = kind === 'supp', x = supp ? byId('suppliers', p.supplier_id) : byId('customers', p.customer_id);
   const after = p.balance_after != null ? n(p.balance_after) : (supp ? suppBalance(p.supplier_id) : custBalance(p.customer_id)), before = r2(after + n(p.amount));
   const no = recNo(supp ? 'PV' : 'PAY', p.no);
-  return docHTML({ title: supp ? 'Payment Voucher' : 'Receipt', no, minRows: 3, descLabel: 'Description', priceLabel: 'Balance before',
+  return classicDoc({ title: supp ? 'Payment Voucher' : 'Receipt', no, minRows: 3, descLabel: 'Description', priceLabel: 'Balance before',
     leftTitle: supp ? 'PAID TO' : 'RECEIVED FROM', left: [[supp ? 'Supplier :' : 'Client :', esc(x ? x.name : '—')], ['Address :', esc(x?.address || '')]],
     rightTitle: supp ? 'VOUCHER DETAILS' : 'RECEIPT DETAILS', right: [['No. :', no], ['Date :', whenOf(p)], ['Method :', esc(p.method || 'Cash')], ['Reference :', esc(p.ref || '—')]],
     items: [{ d: supp ? 'Payment to supplier on account' : 'Payment received on account', sub: p.note ? esc(p.note) : '', q: 1, p: before, a: n(p.amount) }],
@@ -1599,11 +1715,46 @@ function payVoucherHTML(p, kind){
     sign: supp ? [['Paid by', nameOfUser(p.user_id)], ['Received by', '']] : [['Received by', nameOfUser(p.user_id)]],
     qr: qrSVG(`${S.settings.shop_name || 'Maal Energy'}\n${no}\n${fmtDay(p.date)}\nAmount ${money(p.amount)}\nBalance ${money(after)}`) });
 }
+
+function payModern(p, kind){
+  const supp = kind === 'supp', x = supp ? byId('suppliers', p.supplier_id) : byId('customers', p.customer_id), shop = S.settings.shop_name || 'Maal Energy';
+  const after = p.balance_after != null ? n(p.balance_after) : (supp ? suppBalance(p.supplier_id) : custBalance(p.customer_id)), before = r2(after + n(p.amount));
+  const no = recNo(supp ? 'PV' : 'PAY', p.no), by = nameOfUser(p.user_id);
+  const qr = qrSVG(`${shop}\n${supp ? 'Payment voucher' : 'Payment receipt'} ${no}\n${fmtDay(p.date)}\nAmount ${money(p.amount)}\nBalance ${money(after)}`);
+  const row = (l, v) => `<div class="pr"><span>${l}</span><b>${v}</b></div>`;
+  return `<div class="a4 pv" data-file="${esc((shop + ' ' + (supp ? 'Payment-Voucher' : 'Payment-Receipt') + ' ' + no).replace(/[^A-Za-z0-9\- ]/g, '').trim().replace(/\s+/g, '-'))}">
+    <div class="ptop"></div>
+    <div class="phead">
+      <img src="maal-energy-logo.png" alt="">
+      <div class="pshop"><b>${esc(shop.toUpperCase())}</b>${ST('tagline') ? `<span>${esc(ST('tagline'))}</span>` : ''}</div>
+      <div class="pno"><span>${supp ? 'PAYMENT VOUCHER' : 'PAYMENT RECEIPT'}</span><b>${no}</b></div>
+    </div>
+    <div class="pamt">
+      <span>${supp ? 'Amount paid' : 'Amount received'}</span>
+      <b>${money(p.amount)}</b>
+      <em>${esc(amountWords(p.amount))}</em>
+    </div>
+    <div class="pgrid">
+      ${row(supp ? 'Paid to' : 'Received from', esc(x ? x.name : '—'))}
+      ${row('Date', whenOf(p))}
+      ${row('Payment method', esc(p.method || 'Cash'))}
+      ${row('Reference', esc(p.ref || '—'))}
+      ${row('Previous balance', money(before))}
+      ${row('Remaining balance', after > 0 ? money(after) : '<span class="pok">Fully paid ✓</span>')}
+    </div>
+    ${p.note ? `<div class="pnote">${esc(p.note)}</div>` : ''}
+    <div class="pfoot">
+      <div class="psign"><div><i></i>${supp ? 'Paid by' : 'Received by'}${by ? ': ' + esc(by) : ''}</div><div><i></i>${supp ? 'Received by (supplier)' : 'Customer'}</div></div>
+      <div class="pqr">${qr}</div>
+    </div>
+    <div class="pbottom">${esc(telLine() ? 'Tel ' + telLine() : '')}<br>${esc(supp ? 'Payment made by ' + shop : 'Thank you for your payment')} — ${esc(ST('footer_line'))}</div>
+  </div>`;
+}
 /* purchase voucher */
 function purchaseHTML(p){
   const x = byId('suppliers', p.supplier_id), bal = r2(n(p.total) - n(p.paid)), [stt] = purStatus(p);
   const sub = sum(p.items || [], i => n(i.qty) * n(i.unit_cost ?? i.cost));
-  return docHTML({ title: 'Purchase Voucher', no: recNo('PO', p.no), priceLabel: 'Unit Cost',
+  return docHTML({ kind: 'purchase', title: 'Purchase Voucher', no: recNo('PO', p.no), priceLabel: 'Unit Cost',
     leftTitle: 'SUPPLIER DETAILS', left: [['Supplier :', esc(x ? x.name : '—')], ['Address :', esc(x?.address || '')], ['Supplier Inv. :', esc(p.invoice_no || '')]],
     rightTitle: 'PURCHASE DETAILS', right: [['PO No. :', recNo('PO', p.no)], ['Date :', whenOf(p)], ['Payment :', esc(p.method || 'Cash') + ' · <b>' + stt + '</b>'], ['Reference :', esc(p.ref || '—')]],
     items: (p.items || []).map(i => ({ d: i.name, sub: i.unit_cost != null && n(i.cost) !== n(i.unit_cost) ? 'Landed cost ' + money(i.cost) + ' each' : '', q: i.qty, p: n(i.unit_cost ?? i.cost), a: n(i.qty) * n(i.unit_cost ?? i.cost) })),
@@ -1661,21 +1812,25 @@ function voucherButtons(printExpr, phone, text, textExpr){
 }
 function showDoc(title, html, extra){ modal(title, docFrame(html), { wide: true, extra }); requestAnimationFrame(fitDocs); setTimeout(fitDocs, 200); }
 function showReceipt(id){
+  LAST_DOC = () => showReceipt(id);
   const s = byId('sales', id); if(!s) return;
   const c = s.customer_id ? byId('customers', s.customer_id) : null;
-  showDoc(n(s.total) - n(s.paid) > 0 ? 'Invoice' : 'Sales receipt', receiptHTML(s), voucherButtons(`receiptHTML(byId('sales','${id}'))`, c?.phone, receiptText(s), `receiptText(byId('sales','${id}'))`) + (isBoss() ? `<button class="btn ghost" onclick="editDocDate('sales','${id}')">📅 Date</button>` : ''));
+  showDoc(n(s.total) - n(s.paid) > 0 ? 'Invoice' : 'Sales receipt', receiptHTML(s), styleBtn('sales') + voucherButtons(`receiptHTML(byId('sales','${id}'))`, c?.phone, receiptText(s), `receiptText(byId('sales','${id}'))`) + (isBoss() ? `<button class="btn ghost" onclick="editDocDate('sales','${id}')">📅 Date</button>` : ''));
 }
 function showPayment(id){
+  LAST_DOC = () => showPayment(id);
   const p = byId('payments', id); if(!p) return; const c = byId('customers', p.customer_id);
-  showDoc('Payment receipt', payVoucherHTML(p, 'cust'), voucherButtons(`payVoucherHTML(byId('payments','${id}'),'cust')`, c?.phone, payVoucherText(p, 'cust'), `payVoucherText(byId('payments','${id}'),'cust')`) + (isBoss() ? `<button class="btn ghost" onclick="editDocDate('payments','${id}')">📅 Date</button>` : ''));
+  showDoc('Payment receipt', payVoucherHTML(p, 'cust'), styleBtn('pay') + voucherButtons(`payVoucherHTML(byId('payments','${id}'),'cust')`, c?.phone, payVoucherText(p, 'cust'), `payVoucherText(byId('payments','${id}'),'cust')`) + (isBoss() ? `<button class="btn ghost" onclick="editDocDate('payments','${id}')">📅 Date</button>` : ''));
 }
 function showSupplierPayment(id){
+  LAST_DOC = () => showSupplierPayment(id);
   const p = byId('supplier_payments', id); if(!p) return; const x = byId('suppliers', p.supplier_id);
-  showDoc('Payment voucher', payVoucherHTML(p, 'supp'), voucherButtons(`payVoucherHTML(byId('supplier_payments','${id}'),'supp')`, x?.phone, payVoucherText(p, 'supp'), `payVoucherText(byId('supplier_payments','${id}'),'supp')`) + `<button class="btn ghost" onclick="editDocDate('supplier_payments','${id}')">📅 Date</button>`);
+  showDoc('Payment voucher', payVoucherHTML(p, 'supp'), styleBtn('pay') + voucherButtons(`payVoucherHTML(byId('supplier_payments','${id}'),'supp')`, x?.phone, payVoucherText(p, 'supp'), `payVoucherText(byId('supplier_payments','${id}'),'supp')`) + `<button class="btn ghost" onclick="editDocDate('supplier_payments','${id}')">📅 Date</button>`);
 }
 function showPurchase(id){
+  LAST_DOC = () => showPurchase(id);
   const p = byId('purchases', id); if(!p) return; const x = byId('suppliers', p.supplier_id);
-  showDoc('Purchase voucher', purchaseHTML(p), voucherButtons(`purchaseHTML(byId('purchases','${id}'))`, x?.phone, purchaseText(p), `purchaseText(byId('purchases','${id}'))`) + `<button class="btn ghost" onclick="editDocDate('purchases','${id}')">📅 Date</button>`);
+  showDoc('Purchase voucher', purchaseHTML(p), styleBtn('purchase') + voucherButtons(`purchaseHTML(byId('purchases','${id}'))`, x?.phone, purchaseText(p), `purchaseText(byId('purchases','${id}'))`) + `<button class="btn ghost" onclick="editDocDate('purchases','${id}')">📅 Date</button>`);
 }
 const DOC_SHOW = { sales: showReceipt, payments: showPayment, supplier_payments: showSupplierPayment, purchases: showPurchase, quotes: id => showQuote(id) };
 function editDocDate(t, id){
@@ -1771,7 +1926,7 @@ async function saveQuote(){
 }
 function quoteHTML(q){
   const c = q.customer_id ? byId('customers', q.customer_id) : null, t = quoteCalc(q), by = nameOfUser(q.user_id);
-  return docHTML({ title: 'Quotation', no: recNo('QT', q.no),
+  return docHTML({ kind: 'quote', title: 'Quotation', no: recNo('QT', q.no),
     leftTitle: 'CUSTOMER / PROJECT DETAILS', left: [['Client / Co. :', esc(quoteClient(q) || '')], ['Contact P. :', esc(q.contact || '')], ['Address :', esc(c?.address || '')], ['Project / Site :', esc(q.site || '')]],
     rightTitle: 'QUOTATION DETAILS', right: [['Quote No. :', recNo('QT', q.no)], ['Quote Date :', fmtDay(q.date)], ['Valid Until :', fmtDay(q.valid_until || validUntil(q.date, q.valid_days))], ['Currency :', '$ (USD)']],
     items: (q.items || []).map(l => ({ d: l.name, q: l.qty, p: l.price, a: n(l.qty) * n(l.price) })), minRows: 8,
@@ -1787,8 +1942,9 @@ function quoteText(q){
   return t + `\n*GRAND TOTAL: ${money(q.total)}*\nValid until ${fmtDay(q.valid_until)}\n\nAccount: ${payAccounts()}\nTel: ${telLine()}`;
 }
 function showQuote(id){
+  LAST_DOC = () => showQuote(id);
   const q = byId('quotes', id); if(!q) return; const c = q.customer_id ? byId('customers', q.customer_id) : null;
-  showDoc('Quotation ' + recNo('QT', q.no), quoteHTML(q), voucherButtons(`quoteHTML(byId('quotes','${id}'))`, c?.phone, quoteText(q), `quoteText(byId('quotes','${id}'))`) + (q.status !== 'Converted' ? `<button class="btn or" onclick="quoteToSale('${id}')">🛒 Convert to sale</button>` : ''));
+  showDoc('Quotation ' + recNo('QT', q.no), quoteHTML(q), styleBtn('quote') + voucherButtons(`quoteHTML(byId('quotes','${id}'))`, c?.phone, quoteText(q), `quoteText(byId('quotes','${id}'))`) + (q.status !== 'Converted' ? `<button class="btn or" onclick="quoteToSale('${id}')">🛒 Convert to sale</button>` : ''));
   if(q.status === 'Draft') upd('quotes', id, { status: 'Sent' }).catch(() => {});
 }
 async function setQuoteStatus(id, st){ try { await upd('quotes', id, { status: st }); toast('Status: ' + st); render(); } catch(e){ fail(e); } }
