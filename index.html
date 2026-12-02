@@ -191,6 +191,8 @@ table.t td.act{text-align:right;white-space:nowrap}
 .a4 .dtot .gr{background:#FF8A00;color:#fff;font-weight:800;font-size:15px;padding:6px 10px}
 .a4 .dtot .due{color:#c0362c;font-weight:800}.a4 .dtot .okk{color:#1d7a46;font-weight:800}
 .a4 .dbarT{background:#0B3FA8;color:#fff;font-weight:800;padding:5px 8px}
+.a4.lt .dit th{background:#eef3fc;color:#0B3FA8;border-bottom:2px solid #b9cdef}
+.a4.lt .dbarT{background:none;color:#0B3FA8;padding:4px 0;border-bottom:2px solid #b9cdef}
 .a4 .dtgrid{display:grid;grid-template-columns:1fr 300px;gap:18px;margin-top:6px;align-items:start}
 .a4 .dterm{display:flex;gap:8px;padding:2px 0}.a4 .dterm b{min-width:86px}
 .a4 .dthanks{background:#fff3df;color:#5f5233;font-style:italic;text-align:center;padding:14px;font-size:12.5px}
@@ -1584,7 +1586,7 @@ function classicDoc(d){
   const shop = (S.settings.shop_name || 'Maal Energy');
   const rows = (d.items || []).map((it, i) => `<tr><td class="c">${i + 1}</td><td>${esc(it.d)}${it.sub ? `<div class="dsub">${it.sub}</div>` : ''}</td><td class="c">${it.q === '' ? '' : n(it.q).toFixed(2)}</td><td class="r">${it.p === '' ? '' : money(it.p)}</td><td class="r amt">${money(it.a)}</td></tr>`);
   for(let i = rows.length; i < (d.minRows ?? 6); i++) rows.push(`<tr><td class="c">${i + 1}</td><td></td><td></td><td></td><td class="r amt">${money(0)}</td></tr>`);
-  return `<div class="a4" data-file="${esc((shop + ' ' + d.title + ' ' + d.no).replace(/[^A-Za-z0-9\- ]/g, '').trim().replace(/\s+/g, '-'))}">
+  return `<div class="a4${d.light ? ' lt' : ''}" data-file="${esc((shop + ' ' + d.title + ' ' + d.no).replace(/[^A-Za-z0-9\- ]/g, '').trim().replace(/\s+/g, '-'))}">
     <div class="dh">
       <div class="dlogo"><img src="maal-energy-logo.png" alt=""></div>
       <div class="dname"><h1>${esc(shop.toUpperCase())}</h1>
@@ -1705,7 +1707,7 @@ function payClassic(p, kind){
   const supp = kind === 'supp', x = supp ? byId('suppliers', p.supplier_id) : byId('customers', p.customer_id);
   const after = p.balance_after != null ? n(p.balance_after) : (supp ? suppBalance(p.supplier_id) : custBalance(p.customer_id)), before = r2(after + n(p.amount));
   const no = recNo(supp ? 'PV' : 'PAY', p.no);
-  return classicDoc({ title: supp ? 'Payment Voucher' : 'Receipt', no, minRows: 3, descLabel: 'Description', priceLabel: 'Balance before',
+  return classicDoc({ light: true, title: supp ? 'Payment Voucher' : 'Receipt', no, minRows: 3, descLabel: 'Description', priceLabel: 'Balance before',
     leftTitle: supp ? 'PAID TO' : 'RECEIVED FROM', left: [[supp ? 'Supplier :' : 'Client :', esc(x ? x.name : '—')], ['Address :', esc(x?.address || '')]],
     rightTitle: supp ? 'VOUCHER DETAILS' : 'RECEIPT DETAILS', right: [['No. :', no], ['Date :', whenOf(p)], ['Method :', esc(p.method || 'Cash')], ['Reference :', esc(p.ref || '—')]],
     items: [{ d: supp ? 'Payment to supplier on account' : 'Payment received on account', sub: p.note ? esc(p.note) : '', q: 1, p: before, a: n(p.amount) }],
