@@ -14,6 +14,8 @@
 <meta name="apple-mobile-web-app-title" content="Maal Energy">
 <script src="supabase.js"></script>
 <script src="qrcode.js"></script>
+<script src="html2canvas.min.js" defer></script>
+<script src="jspdf.umd.min.js" defer></script>
 <style>
 :root{--blue:#0B3FA8;--blue2:#0047B3;--sky:#eaf1fd;--orange:#FF8A00;--orange2:#e67a00;--text:#18223a;--muted:#64708a;--border:#dde4f0;--bg:#f4f6fb;--ok:#1d7a46;--okbg:#e7f6ee;--warn:#8a5a00;--warnbg:#fff5dd;--err:#c0362c;--errbg:#fdecea;--card:#fff}
 *{box-sizing:border-box}
@@ -29,6 +31,11 @@ a{color:var(--blue2)}
 .loginbox img{width:170px;margin-bottom:6px}
 .loginbox h1{font-size:18px;margin:0 0 18px;color:var(--muted);font-weight:600}
 .loginbox .field{text-align:left}
+.pw{position:relative}.pw input{padding-right:46px!important}
+.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;padding:8px;color:var(--muted);display:flex}
+.eye svg{width:20px;height:20px}
+.authlinks{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:13.5px}
+.authlinks a{color:var(--blue2);text-decoration:none;font-weight:600}
 
 /* ---------- Layout ---------- */
 #app{display:flex;min-height:100%}
@@ -108,6 +115,10 @@ table.t td.act{text-align:right;white-space:nowrap}
 .pitem b{display:block;font-size:13.5px;line-height:1.25}
 .pitem .pr{color:var(--blue);font-weight:800;margin-top:4px}
 .pitem.out{opacity:.45}
+.pitem{position:relative}
+.pitem.in{border-color:var(--blue);background:#f3f7ff;box-shadow:inset 0 0 0 1px var(--blue)}
+.pbadge{position:absolute;top:-7px;right:-7px;background:var(--orange);color:#fff;font-weight:800;font-size:12.5px;min-width:24px;height:24px;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:0 6px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.posbar{display:none}
 .pitem.pk{border-color:#ffd29a;background:#fffaf2}
 .cartline{border-bottom:1px solid #eef2f8;padding:10px 0}
 .cartline .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
@@ -149,6 +160,44 @@ table.t td.act{text-align:right;white-space:nowrap}
 .rcpt .tot td{border-top:1px dashed #999;padding-top:6px}
 .rcpt .ft{text-align:center;border-top:1px dashed #999;margin-top:10px;padding-top:8px;font-size:12px}
 #printArea{display:none}
+/* ---------- A4 documents ---------- */
+.docfit{overflow:hidden;width:100%}
+.docfit .a4{transform-origin:top left}
+.a4{width:794px;background:#fff;color:#1b2433;font:13px/1.45 Arial,Helvetica,sans-serif;padding:34px 40px 26px;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.a4 .dh{display:flex;align-items:flex-start;gap:18px}
+.a4 .dlogo{width:118px;flex:none}.a4 .dlogo img{width:100%;display:block}
+.a4 .dname{flex:1;min-width:0}
+.a4 .dnrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.a4 h1{margin:0;font-size:30px;line-height:1.1;letter-spacing:.3px;color:#0B3FA8;font-weight:800}
+.a4 .dtag{background:#FF8A00;color:#fff;font-size:21px;font-weight:700;padding:12px 18px;white-space:nowrap}
+.a4 .dtel{color:#0B3FA8;font-weight:700;margin-top:10px;font-size:13.5px}
+.a4 .dacc{color:#e67a00;font-weight:700;margin-top:3px;font-size:13.5px}
+.a4 .dslog{color:#6b7484;font-style:italic;margin-top:3px}
+.a4 .dbar{height:10px;background:#0B3FA8;margin:16px 0 14px}
+.a4 .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.a4 .dsec{background:#e6eefa;color:#0B3FA8;font-weight:800;padding:4px 6px}
+.a4 .drow{display:flex;gap:6px;border-bottom:1px solid #d5deec;padding:3px 6px;min-height:23px}
+.a4 .drow b{min-width:104px;flex:none}
+.a4 table.dit{width:100%;border-collapse:collapse;margin-top:16px;border:1px solid #c9d5e8}
+.a4 .dit th{background:#0B3FA8;color:#fff;padding:9px 8px;font-size:12.5px;text-align:left}
+.a4 .dit td{padding:5px 8px;border-bottom:1px solid #f1ead6;background:#fffcf3;vertical-align:top}
+.a4 .dit .c{text-align:center}.a4 .dit .r{text-align:right;white-space:nowrap}
+.a4 .dit td.amt{background:#fff}
+.a4 .dsub{font-size:11px;color:#6b7484;margin-top:1px}
+.a4 .dbottom{display:grid;grid-template-columns:1fr 300px;border:1px solid #c9d5e8;border-top:0}
+.a4 .dnotes{padding:6px 8px;font-size:12px;border-right:1px solid #c9d5e8;min-height:100px;position:relative}
+.a4 .dqr svg{width:74px;height:74px;display:block;margin-top:8px}
+.a4 .dtot>div{display:flex;justify-content:space-between;gap:10px;padding:3px 10px}
+.a4 .dtot .gr{background:#FF8A00;color:#fff;font-weight:800;font-size:15px;padding:6px 10px}
+.a4 .dtot .due{color:#c0362c;font-weight:800}.a4 .dtot .okk{color:#1d7a46;font-weight:800}
+.a4 .dbarT{background:#0B3FA8;color:#fff;font-weight:800;padding:5px 8px}
+.a4 .dtgrid{display:grid;grid-template-columns:1fr 300px;gap:18px;margin-top:6px;align-items:start}
+.a4 .dterm{display:flex;gap:8px;padding:2px 0}.a4 .dterm b{min-width:86px}
+.a4 .dthanks{background:#fff3df;color:#5f5233;font-style:italic;text-align:center;padding:14px;font-size:12.5px}
+.a4 .dprep{display:flex;gap:30px;margin-top:20px;font-weight:700}
+.a4 .dline{display:inline-block;min-width:190px;border-bottom:1px solid #444;font-weight:400;padding:0 4px}
+.a4 .dfoot{background:#e6eefa;color:#0B3FA8;font-weight:700;padding:6px 10px;margin-top:18px}
+@media print{#printArea .a4{width:100%;padding:0;transform:none!important}}
 /* ---------- Vouchers (modern receipts) ---------- */
 .vch{max-width:460px;margin:0 auto;background:#fff;border:1px solid var(--border);border-radius:18px;overflow:hidden;font-size:13.5px;color:#18223a;box-shadow:0 8px 24px rgba(11,63,168,.08);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .vh{display:flex;gap:14px;align-items:center;padding:16px 18px;background:linear-gradient(135deg,#0B3FA8,#1764e0);color:#fff}
@@ -225,6 +274,9 @@ table.t td.act{text-align:right;white-space:nowrap}
   #bottom a.on{color:var(--blue)}
   #bottom a.sale .ic{background:var(--orange);color:#fff;width:44px;height:44px;line-height:44px;border-radius:50%;margin:-20px auto 2px;box-shadow:0 4px 12px rgba(255,138,0,.4)}
   .pos{grid-template-columns:1fr}
+  .posbar{display:flex;position:fixed;left:10px;right:10px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:19;background:var(--blue);color:#fff;border-radius:14px;padding:13px 16px;justify-content:space-between;align-items:center;box-shadow:0 8px 20px rgba(11,63,168,.35);cursor:pointer;font-size:15px}
+  .posbar .go{font-weight:800;color:#ffd29a}
+  #toast{bottom:150px}
   .grid2{grid-template-columns:1fr}
   .pgrid{max-height:none}
   .pagehead h2{font-size:19px}
@@ -249,15 +301,16 @@ table.t td.act{text-align:right;white-space:nowrap}
 
 <!-- LOGIN -->
 <div id="login" class="hide">
-  <form class="loginbox" onsubmit="doLogin(event)">
+  <form class="loginbox" id="authForm" onsubmit="authSubmit(event)">
     <img src="maal-energy-logo.png" alt="Maal Energy">
-    <h1>Shop Management</h1>
-    <div class="field"><label>Email</label><input id="lgEmail" type="email" required autocomplete="username"></div>
-    <div class="field"><label>Password</label><input id="lgPass" type="password" required autocomplete="current-password"></div>
-    <button class="btn block" type="submit">Sign in</button>
+    <h1 id="authTitle">Sign in</h1>
+    <div id="authFields"></div>
+    <button class="btn block" type="submit" id="authBtn">Sign in</button>
     <p class="hint" id="lgMsg" style="margin:12px 0 0"></p>
+    <div class="authlinks" id="authLinks"></div>
   </form>
 </div>
+
 
 <!-- APP -->
 <div id="app" class="hide">
@@ -291,16 +344,20 @@ function makeClient(){
   if(!window.supabase) return 'The app could not load. Check your internet connection and refresh the page.';
   if(SUPABASE_URL.startsWith('PASTE') || SUPABASE_KEY.startsWith('PASTE')) return 'Supabase is not connected yet. Open index.html and paste your SUPABASE_URL and SUPABASE_KEY.';
   if(!/^https:\/\/[^\s'"]+$/.test(SUPABASE_URL.trim())) return 'SUPABASE_URL is not valid. It should look like: https://abcdefgh.supabase.co';
-  try { db = window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_KEY.trim()); return null; }
+  try {
+    db = window.supabase.createClient(SUPABASE_URL.trim(), SUPABASE_KEY.trim());
+    db.auth.onAuthStateChange(ev => { if(ev === 'PASSWORD_RECOVERY'){ RECOVERY = true; if(USER) setTimeout(openRecovery, 300); } });
+    return null;
+  }
   catch(e){ return 'Supabase settings are not valid: ' + (e.message || e); }
 }
-const TABLES = ['members','products','packages','customers','sales','payments','suppliers','purchases','supplier_payments','jobs','claims','expenses'];
+const TABLES = ['members','products','packages','customers','sales','payments','suppliers','purchases','supplier_payments','jobs','claims','expenses','stock_adjustments','quotes'];
 const S = {settings:{}}; TABLES.forEach(t => S[t] = []);
-let USER = null, ROLE = null;
+let USER = null, ROLE = null, RECOVERY = false, AUTH_MODE = 'in';
 const ROLES = { owner: 'Owner', manager: 'Manager', sales: 'Sales', technician: 'Technician' };
 const ROLE_INFO = { owner: 'Everything, including staff and roles', manager: 'Everything except staff and roles', sales: 'Sell, customers, payments, installations, warranty. Cannot see cost, profit, purchases, expenses or reports, and cannot delete', technician: 'Installations, warranty, load calculator and stock view' };
-const ACCESS = { sales: ['dash','pos','sales','stock','pkgs','cust','calc','jobs','warr','set'], technician: ['dash','stock','calc','jobs','warr','set'] };
-const canSee = p => !ACCESS[ROLE] || ACCESS[ROLE].includes(p === 'newbuy' ? 'buy' : p);
+const ACCESS = { sales: ['dash','pos','sales','quotes','stock','pkgs','cust','calc','jobs','warr','set'], technician: ['dash','stock','calc','jobs','warr','set'] };
+const canSee = p => !ACCESS[ROLE] || ACCESS[ROLE].includes(p === 'newbuy' ? 'buy' : p === 'newquote' ? 'quotes' : p);
 const isBoss = () => ROLE === 'owner' || ROLE === 'manager';
 const meName = () => (S.members.find(m => m.user_id === USER?.id) || {}).name || USER?.email || '';
 
@@ -311,7 +368,7 @@ const JOB_ST = ['Pending','In progress','Done'];
 const CLAIM_ST = ['Open','Repaired','Replaced','Rejected'];
 
 const PAGES = [
-  ['dash','🏠','Dashboard'],['pos','🛒','New sale'],['sales','🧾','Sales'],['stock','📦','Stock'],
+  ['dash','🏠','Dashboard'],['pos','🛒','New sale'],['sales','🧾','Sales'],['quotes','📝','Quotations'],['stock','📦','Stock'],
   ['pkgs','🎁','Packages'],['cust','👥','Customers'],['calc','🔆','Load calculator'],['jobs','🔧','Installations'],
   ['warr','🛡️','Warranty'],['buy','🚚','Purchases'],['exp','💸','Expenses'],['rep','📊','Reports'],['set','⚙️','Settings']
 ];
@@ -397,23 +454,79 @@ async function init(){
   if(!navigator.onLine) $('offline').style.display = 'block';
   const problem = makeClient();
   if(problem){
-    $('login').classList.remove('hide');
+    showAuth('in');
     $('lgMsg').innerHTML = '<b class="red">' + esc(problem) + '</b>';
     return;
   }
+  const linkErr = /error_description=([^&]+)/.exec(location.hash + location.search);
   let session = null;
   try { session = (await db.auth.getSession()).data.session; } catch(e){ console.error(e); }
-  if(session){ USER = session.user; await boot(); }
-  else $('login').classList.remove('hide');
+  if(/type=recovery/.test(location.hash)) RECOVERY = true;
+  if(/access_token|error_description|type=/.test(location.hash)) history.replaceState(null, '', location.pathname);
+  if(session){ USER = session.user; await boot(); if(RECOVERY) openRecovery(); }
+  else {
+    showAuth('in');
+    if(linkErr) $('lgMsg').innerHTML = '<span class="red">' + esc(decodeURIComponent(linkErr[1].replace(/\+/g, ' '))) + '. Please try again.</span>';
+  }
 }
-async function doLogin(e){
-  e.preventDefault(); $('lgMsg').textContent = '';
+
+/* ---------- Sign in / create account / forgot password ---------- */
+const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18M10.6 5.1A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.9 8.3 2 12 2 12s3.5 7 10 7c1.8 0 3.4-.5 4.8-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+function pwField(id, label, ac){ return `<div class="field"><label for="${id}">${label}</label><div class="pw"><input id="${id}" type="password" required minlength="8" autocomplete="${ac}"><button type="button" class="eye" onclick="togglePw(this)" aria-label="Show password" title="Show password">${EYE}</button></div></div>`; }
+function togglePw(btn){ const i = btn.previousElementSibling, show = i.type === 'password'; i.type = show ? 'text' : 'password'; btn.innerHTML = show ? EYE_OFF : EYE; btn.title = show ? 'Hide password' : 'Show password'; btn.setAttribute('aria-label', btn.title); }
+function showAuth(mode){
+  AUTH_MODE = mode; $('login').classList.remove('hide'); $('lgMsg').innerHTML = '';
+  const email = $('lgEmail')?.value || '';
+  const T = { in: ['Sign in', 'Sign in'], up: ['Create your staff account', 'Create account'], forgot: ['Reset your password', 'Send reset link'] }[mode];
+  $('authTitle').textContent = T[0]; $('authBtn').textContent = T[1];
+  $('authFields').innerHTML = `<div class="field"><label for="lgEmail">Email</label><input id="lgEmail" type="email" required autocomplete="username" value="${esc(email)}"></div>` +
+    (mode === 'in' ? pwField('lgPass', 'Password', 'current-password') : mode === 'up' ? pwField('lgPass', 'Choose a password (8+ characters)', 'new-password') + pwField('lgPass2', 'Confirm password', 'new-password') : '') +
+    (mode === 'up' ? '<p class="hint" style="text-align:left;margin-top:0">Use the email the owner added for you in Settings → Staff.</p>' : mode === 'forgot' ? '<p class="hint" style="text-align:left;margin-top:0">We will email you a link to choose a new password.</p>' : '');
+  $('authLinks').innerHTML = mode === 'in'
+    ? `<a href="#" onclick="showAuth('forgot');return false">Forgot password?</a><a href="#" onclick="showAuth('up');return false">New staff? Create account</a>`
+    : `<a href="#" onclick="showAuth('in');return false">← Back to sign in</a>`;
+}
+const appUrl = () => location.origin + location.pathname;
+async function authSubmit(e){
+  e.preventDefault(); $('lgMsg').innerHTML = '';
   if(!db){ const p = makeClient(); if(p){ $('lgMsg').innerHTML = '<b class="red">' + esc(p) + '</b>'; return; } }
+  const email = $('lgEmail').value.trim().toLowerCase();
+  if(AUTH_MODE === 'forgot'){
+    loading(true);
+    const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: appUrl() });
+    loading(false);
+    $('lgMsg').innerHTML = error ? '<span class="red">' + esc(error.message) + '</span>' : '<span class="green">✅ If this email has an account, a reset link has been sent. Check your inbox (and spam).</span>';
+    return;
+  }
+  const pass = $('lgPass').value;
+  if(AUTH_MODE === 'up'){
+    if(pass.length < 8){ $('lgMsg').innerHTML = '<span class="red">Password must be at least 8 characters.</span>'; return; }
+    if(pass !== $('lgPass2').value){ $('lgMsg').innerHTML = '<span class="red">The two passwords do not match.</span>'; return; }
+    loading(true);
+    const { data, error } = await db.auth.signUp({ email, password: pass, options: { emailRedirectTo: appUrl() } });
+    loading(false);
+    if(error){ $('lgMsg').innerHTML = '<span class="red">' + (/database error|not been added/i.test(error.message) ? 'This email has not been added by the owner yet. Ask the owner to add you in Settings → Staff.' : /registered|exists/i.test(error.message) ? 'This email already has an account. Sign in or use Forgot password.' : esc(error.message)) + '</span>'; return; }
+    if(data.session){ USER = data.user; $('login').classList.add('hide'); await boot(); return; }
+    showAuth('in'); $('lgEmail').value = email;
+    $('lgMsg').innerHTML = '<span class="green">✅ Account created. Open the confirmation email we sent you, then sign in here.</span>';
+    return;
+  }
   loading(true);
-  const { data, error } = await db.auth.signInWithPassword({ email: $('lgEmail').value.trim(), password: $('lgPass').value });
+  const { data, error } = await db.auth.signInWithPassword({ email, password: pass });
   loading(false);
-  if(error){ $('lgMsg').innerHTML = '<span class="red">Wrong email or password.</span>'; return; }
+  if(error){ $('lgMsg').innerHTML = '<span class="red">' + (/confirm/i.test(error.message) ? 'Please confirm your email first — open the link we sent you.' : 'Wrong email or password.') + '</span>'; return; }
   USER = data.user; $('login').classList.add('hide'); await boot();
+}
+function openRecovery(){
+  RECOVERY = false;
+  modal('Choose a new password', pwField('rcPass', 'New password (8+ characters)', 'new-password') + pwField('rcPass2', 'Confirm new password', 'new-password'), { saveText: 'Save new password', onSave: async () => {
+    const p = $('rcPass').value;
+    if(p.length < 8){ toast('Password must be at least 8 characters', true); return false; }
+    if(p !== $('rcPass2').value){ toast('The two passwords do not match', true); return false; }
+    const { error } = await db.auth.updateUser({ password: p }); if(error) throw error;
+    toast('✅ Password changed');
+  } });
 }
 async function logout(){ await db.auth.signOut(); location.hash = ''; location.reload(); }
 async function boot(){
@@ -438,7 +551,7 @@ async function boot(){
 }
 
 function noAccess(){
-  $('login').classList.remove('hide');
+  showAuth('in');
   $('lgMsg').innerHTML = '<b class="red">This account (' + esc(USER?.email || '') + ') has not been added to the shop yet.</b><br>Ask the owner to add you in Settings → Staff. <a href="#" onclick="logout();return false">Sign out</a>';
 }
 
@@ -457,7 +570,7 @@ const VIEWS = {};
 function render(){
   if(!USER) return;
   let p = location.hash.slice(1) || 'dash'; if(!VIEWS[p] || !canSee(p)) p = 'dash';
-  document.querySelectorAll('[data-p]').forEach(a => a.classList.toggle('on', a.dataset.p === (p === 'newbuy' ? 'buy' : p)));
+  document.querySelectorAll('[data-p]').forEach(a => a.classList.toggle('on', a.dataset.p === (p === 'newbuy' ? 'buy' : p === 'newquote' ? 'quotes' : p)));
   $('main').innerHTML = VIEWS[p]();
   if(AFTER[p]) AFTER[p]();
   window.scrollTo(0, 0);
@@ -548,7 +661,7 @@ VIEWS.dash = () => {
    2. NEW SALE (POS)
    ===================================================== */
 let CART = [], POS = {};
-function resetPOS(){ CART = []; POS = { customer_id: '', discount: 0, method: 'Cash', paid: null, install: false, fee: 0, location: '', notes: '', q: '', cat: '' }; }
+function resetPOS(){ CART = []; POS = { customer_id: '', discount: 0, method: 'Cash', paid: null, install: false, fee: 0, location: '', notes: '', q: '', cat: '', date: today(), quote_id: null }; }
 resetPOS();
 const cartSub = () => r2(sum(CART, l => n(l.qty) * n(l.price)));
 const cartTotal = () => r2(cartSub() - n(POS.discount) + (POS.install ? n(POS.fee) : 0));
@@ -565,7 +678,8 @@ VIEWS.pos = () => `
       <div class="pgrid" id="plist"></div>
     </div>
     <div class="card" id="cart"></div>
-  </div>`;
+  </div>
+  <div class="posbar" id="posBar" onclick="$('cart').scrollIntoView({behavior:'smooth',block:'start'})"></div>`;
 AFTER.pos = () => { drawPList(); drawCart(); };
 
 function drawPList(){
@@ -577,7 +691,7 @@ function drawPList(){
   if(POS.cat !== '__pk'){
     html += S.products.filter(p => p.active !== false && (!POS.cat || p.category === POS.cat) && (!q || (p.name + ' ' + (p.brand||'') + ' ' + (p.spec||'')).toLowerCase().includes(q)))
       .sort((a, b) => a.name.localeCompare(b.name))
-      .map(p => `<button class="pitem ${n(p.qty) - inCart(p.id) <= 0 ? 'out' : ''}" onclick="addToCart('${p.id}')"><b>${esc(p.name)}</b><span class="sub">${esc([p.brand, p.spec].filter(Boolean).join(' · '))}</span><div class="pr">${money(p.price)}</div><span class="sub">In stock: ${n(p.qty) - inCart(p.id)}</span></button>`).join('');
+      .map(p => `<button class="pitem ${n(p.qty) - inCart(p.id) <= 0 ? 'out' : ''} ${inCart(p.id) ? 'in' : ''}" onclick="addToCart('${p.id}')">${inCart(p.id) ? `<span class="pbadge">${inCart(p.id)}</span>` : ''}<b>${esc(p.name)}</b><span class="sub">${esc([p.brand, p.spec].filter(Boolean).join(' · '))}</span><div class="pr">${money(p.price)}</div><span class="sub">In stock: ${n(p.qty) - inCart(p.id)}</span></button>`).join('');
   }
   el.innerHTML = html || `<div class="empty" style="grid-column:1/-1">No products found. <a href="#stock">Add products</a></div>`;
 }
@@ -585,6 +699,7 @@ function addToCart(pid, qty = 1){
   const p = byId('products', pid); if(!p) return;
   if(n(p.qty) - inCart(pid) < qty){ toast(`${p.name}: not enough stock (${n(p.qty) - inCart(pid)} left)`, true); return false; }
   const line = CART.find(l => l.product_id === pid && !l.pkg);
+  toast('+1 ' + p.name);
   if(line) line.qty += qty;
   else CART.push({ product_id: pid, name: p.name + (p.spec ? ' ' + p.spec : ''), qty, price: n(p.price), cost: n(p.cost), warranty_months: n(p.warranty_months), has_serial: !!p.has_serial, serials: '', pkg: null });
   drawCart(); drawPList(); return true;
@@ -615,6 +730,7 @@ function setQty(i, v){
 function drawCart(){
   const el = $('cart'); if(!el) return;
   const total = cartTotal();
+  const bar = $('posBar'); if(bar){ const cnt = sum(CART, 'qty'); bar.style.display = CART.length ? '' : 'none'; bar.innerHTML = `<span>🛒 <b>${cnt}</b> item${cnt === 1 ? '' : 's'} · <b>${money(total)}</b></span><span class="go">View cart ›</span>`; }
   const paid = POS.paid == null ? total : n(POS.paid);
   el.innerHTML = `
     <h3>Cart (${CART.length})</h3>
@@ -646,7 +762,7 @@ function drawCart(){
       <div class="field"><label>Amount paid ($)</label><input id="posPaid" value="${paid}" inputmode="decimal" onchange="POS.paid=n(this.value);drawCart()"></div>
       <div class="field"><label>Balance (debt)</label><input readonly value="${money(Math.max(0, total - paid))}" class="${total - paid > 0 ? 'red' : ''}"></div>
     </div>
-    <div class="field"><label>Notes</label><input value="${esc(POS.notes)}" oninput="POS.notes=this.value"></div>
+    <div class="fgrid"><div class="field"><label>Sale date</label><input type="date" value="${POS.date || today()}" onchange="POS.date=this.value;drawCart()"><div class="hint">${fmtDay(POS.date || today())}</div></div><div class="field"><label>Notes</label><input value="${esc(POS.notes)}" oninput="POS.notes=this.value"></div></div>
     <button class="btn or block" onclick="saveSale()" ${CART.length ? '' : 'disabled'}>✅ Complete sale · ${money(total)}</button>`;
 }
 async function saveSale(){
@@ -662,9 +778,10 @@ async function saveSale(){
   try {
     const items = CART.map(l => ({ product_id: l.product_id, name: l.name, qty: n(l.qty), price: n(l.price), cost: n(l.cost), warranty_months: n(l.warranty_months), serials: l.serials.split(/[,\n]/).map(s => s.trim()).filter(Boolean), pkg: l.pkg || null }));
     if(POS.install && n(POS.fee) > 0) items.push({ product_id: null, name: 'Installation', qty: 1, price: n(POS.fee), cost: 0, warranty_months: 0, serials: [] });
-    const sale = await ins('sales', { customer_id: POS.customer_id || null, date: today(), items, discount: n(POS.discount), total, paid: Math.max(0, Math.min(paid, total)), method: POS.method, notes: POS.notes });
+    const sale = await ins('sales', { customer_id: POS.customer_id || null, date: POS.date || today(), items, discount: n(POS.discount), total, paid: Math.max(0, Math.min(paid, total)), method: POS.method, notes: POS.notes });
     for(const l of CART) await changeStock(l.product_id, -n(l.qty));
-    if(POS.install) await ins('jobs', { customer_id: POS.customer_id || null, sale_id: sale.id, date: today(), location: POS.location, fee: n(POS.fee), status: 'Pending' });
+    if(POS.quote_id && byId('quotes', POS.quote_id)) await upd('quotes', POS.quote_id, { status: 'Converted', sale_id: sale.id });
+    if(POS.install) await ins('jobs', { customer_id: POS.customer_id || null, sale_id: sale.id, date: POS.date || today(), location: POS.location, fee: n(POS.fee), status: 'Pending' });
     resetPOS(); loading(false); render(); toast('✅ Sale saved');
     showReceipt(sale.id);
   } catch(e){ fail(e); }
@@ -675,40 +792,10 @@ const PAY_ICON = { 'Cash': '💵', 'Zaad': '📱', 'eDahab': '📲', 'Bank': '�
 const recNo = (p, no) => p + '-' + String(no || 0).padStart(5, '0');
 function qrSVG(text){ try { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 3, margin: 0, scalable: true }); } catch(e){ return ''; } }
 function statusOf(total, paid){ const bal = r2(n(total) - n(paid)); return bal <= 0 ? ['Paid', 'paid'] : n(paid) > 0 ? ['Partly paid', 'part'] : ['Unpaid', 'unpaid']; }
-function whenOf(r){ const d = r.created_at ? new Date(r.created_at) : null; return fmtD(r.date) + (d && !isNaN(d) ? ' · ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : ''); }
 function voucherHead(kind, no, when){
   const st = S.settings;
   return `<div class="vh"><div class="vlogo"><img src="maal-energy-logo.png" alt=""></div><div class="vshop"><b>${esc(st.shop_name || 'Maal Energy')}</b>${st.address ? `<span>${esc(st.address)}</span>` : ''}${st.phone ? `<span>☎ ${esc(st.phone)}</span>` : ''}</div></div>
     <div class="vtitle"><div><span class="vk">${kind}</span><b>${no}</b></div><div class="vdate">${when}</div></div>`;
-}
-function receiptHTML(s){
-  const c = s.customer_id ? byId('customers', s.customer_id) : null, st = S.settings;
-  const bal = r2(n(s.total) - n(s.paid)), [stt, cls] = statusOf(s.total, s.paid);
-  const sub = sum(s.items || [], i => n(i.qty) * n(i.price));
-  const qr = qrSVG(`${st.shop_name || 'Maal Energy'}\nReceipt ${recNo('INV', s.no)}\nDate ${fmtD(s.date)}\nTotal ${money(s.total)}\nPaid ${money(s.paid)}\nStatus ${stt}`);
-  const by = S.members.find(m => m.user_id && m.user_id === s.user_id);
-  return `<div class="vch">${voucherHead('Sales receipt', recNo('INV', s.no), whenOf(s) + (by ? '<br>Served by ' + esc(by.name || by.email) : ''))}
-    <div class="vbody">
-      <div class="vparty">
-        <div><span class="vl">Billed to</span><b>${esc(c ? c.name : 'Walk-in customer')}</b>${c?.address ? `<span>${esc(c.address)}</span>` : ''}</div>
-        <div class="right"><span class="vl">Payment</span><span class="vpill">${PAY_ICON[s.method] || ''} ${esc(s.method)}</span><span class="vstat ${cls}">${stt}</span></div>
-      </div>
-      <table class="vitems"><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Amount</th></tr></thead><tbody>
-      ${(s.items || []).map(i => `<tr><td><b>${esc(i.name)}</b>${i.pkg ? `<div><span class="vchip">${esc(i.pkg)}</span></div>` : ''}${(i.serials || []).length ? `<div class="vsn">S/N ${esc(i.serials.join(', '))}</div>` : ''}${n(i.warranty_months) ? `<div class="vwar">🛡 ${i.warranty_months}-month warranty · until ${fmtD(addMonths(s.date, i.warranty_months).toISOString().slice(0,10))}</div>` : ''}</td><td class="num">${n(i.qty)}</td><td class="num">${money(i.price)}</td><td class="num"><b>${money(n(i.qty) * n(i.price))}</b></td></tr>`).join('')}
-      </tbody></table>
-      <div class="vfoot">
-        <div class="vqr">${qr}${qr ? '<span>Receipt details</span>' : ''}</div>
-        <div class="vtot">
-          <div><span>Subtotal</span><span>${money(sub)}</span></div>
-          ${n(s.discount) ? `<div><span>Discount</span><span>−${money(s.discount)}</span></div>` : ''}
-          <div class="vgrand"><span>Total</span><span>${money(s.total)}</span></div>
-          <div><span>Paid</span><span>${money(s.paid)}</span></div>
-          ${bal > 0 ? `<div class="vdue"><span>Balance due</span><span>${money(bal)}</span></div>` : ''}
-        </div>
-      </div>
-      ${s.notes ? `<p class="vnote">${esc(s.notes)}</p>` : ''}
-    </div>
-    <div class="vthanks">${esc(st.receipt_note || 'Thank you for your business!')}</div></div>`;
 }
 function receiptText(s){
   const c = s.customer_id ? byId('customers', s.customer_id) : null, st = S.settings, [stt] = statusOf(s.total, s.paid);
@@ -719,36 +806,7 @@ function receiptText(s){
   if(n(s.total) - n(s.paid) > 0) t += `*Balance due: ${money(n(s.total) - n(s.paid))}*\n`;
   return t + `Status: ${stt}\n\n${st.receipt_note || ''}`;
 }
-function voucherButtons(printExpr, phone, text, textExpr){
-  return `<button class="btn sec" onclick="printHTML(${printExpr})">🖨️ Print</button>` +
-    (phone ? `<a class="btn wa" target="_blank" rel="noopener" href="${waLink(phone, text)}">Send on WhatsApp</a>` : `<button class="btn wa" onclick="copyText(${textExpr})">Copy for WhatsApp</button>`);
-}
-function showReceipt(id){
-  const s = byId('sales', id); if(!s) return;
-  const c = s.customer_id ? byId('customers', s.customer_id) : null;
-  modal('Sales receipt', receiptHTML(s), { extra: voucherButtons(`receiptHTML(byId('sales','${id}'))`, c?.phone, receiptText(s), `receiptText(byId('sales','${id}'))`) });
-}
 
-function payVoucherHTML(p, kind){
-  const supp = kind === 'supp', x = supp ? byId('suppliers', p.supplier_id) : byId('customers', p.customer_id), st = S.settings;
-  const after = p.balance_after != null ? n(p.balance_after) : (supp ? suppBalance(p.supplier_id) : custBalance(p.customer_id));
-  const before = r2(after + n(p.amount)), no = recNo(supp ? 'PV' : 'PAY', p.no);
-  const qr = qrSVG(`${st.shop_name || 'Maal Energy'}\n${supp ? 'Payment voucher' : 'Payment receipt'} ${no}\nDate ${fmtD(p.date)}\nAmount ${money(p.amount)}\nBalance ${money(after)}`);
-  return `<div class="vch">${voucherHead(supp ? 'Payment voucher' : 'Payment receipt', no, whenOf(p))}
-    <div class="vbody">
-      <div class="vamt ${supp ? 'out' : ''}"><span>${supp ? 'Amount paid' : 'Amount received'}</span><b>${money(p.amount)}</b><div class="vpill">${PAY_ICON[p.method] || ''} ${esc(p.method || 'Cash')}${p.ref ? ' · Ref ' + esc(p.ref) : ''}</div></div>
-      <div class="vrows">
-        <div><span>${supp ? 'Paid to' : 'Received from'}</span><b>${esc(x ? x.name : '—')}</b></div>
-        <div><span>Previous balance</span><span>${money(before)}</span></div>
-        <div><span>This payment</span><span class="green">−${money(p.amount)}</span></div>
-        <div class="strong"><span>Remaining balance</span><span class="${after > 0 ? 'red' : 'green'}">${after > 0 ? money(after) : 'Fully paid ✓'}</span></div>
-      </div>
-      ${p.note ? `<p class="vnote">${esc(p.note)}</p>` : ''}
-      ${supp ? '<div class="vsign"><div><span></span>Paid by</div><div><span></span>Received by</div></div>' : ''}
-      <div class="vfoot" style="justify-content:center"><div class="vqr">${qr}${qr ? '<span>Payment details</span>' : ''}</div></div>
-    </div>
-    <div class="vthanks">${supp ? 'Payment made by ' + esc(st.shop_name || 'Maal Energy') + '.' : 'Thank you for your payment.'}</div></div>`;
-}
 function payVoucherText(p, kind){
   const supp = kind === 'supp', x = supp ? byId('suppliers', p.supplier_id) : byId('customers', p.customer_id), st = S.settings;
   const after = p.balance_after != null ? n(p.balance_after) : (supp ? suppBalance(p.supplier_id) : custBalance(p.customer_id));
@@ -762,16 +820,6 @@ function copyText(t){
 function fallbackCopy(t, cb){ const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = 0; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); cb(); } catch(e){ toast('Copy failed', true); } a.remove(); }
 const paymentReceiptHTML = p => payVoucherHTML(p, 'cust');
 const paymentText = p => payVoucherText(p, 'cust');
-function showPayment(id){
-  const p = byId('payments', id); if(!p) return;
-  const c = byId('customers', p.customer_id);
-  modal('Payment receipt', payVoucherHTML(p, 'cust'), { extra: voucherButtons(`payVoucherHTML(byId('payments','${id}'),'cust')`, c?.phone, payVoucherText(p, 'cust'), `payVoucherText(byId('payments','${id}'),'cust')`) });
-}
-function showSupplierPayment(id){
-  const p = byId('supplier_payments', id); if(!p) return;
-  const x = byId('suppliers', p.supplier_id);
-  modal('Payment voucher', payVoucherHTML(p, 'supp'), { extra: voucherButtons(`payVoucherHTML(byId('supplier_payments','${id}'),'supp')`, x?.phone, payVoucherText(p, 'supp'), `payVoucherText(byId('supplier_payments','${id}'),'supp')`) });
-}
 
 /* =====================================================
    3. SALES LIST
@@ -831,7 +879,8 @@ VIEWS.stock = () => {
   </div>
   <div class="tablewrap"><table class="t"><thead><tr><th>Product</th><th class="hm">Category</th><th class="num">In stock</th><th class="num hm boss">Cost</th><th class="num">Price</th><th class="hm">Warranty</th><th></th></tr></thead><tbody>
   ${list.map(p => `<tr><td><b>${esc(p.name)}</b><div class="sub">${esc([p.brand, p.spec].filter(Boolean).join(' · '))}${p.has_serial ? ' · 🔢' : ''}</div></td><td class="hm">${esc(p.category)}</td><td class="num"><span class="badge ${n(p.qty) <= 0 ? 'err' : n(p.qty) <= n(p.min_qty) ? 'warn' : 'ok'}">${n(p.qty)} ${esc(p.unit || '')}</span></td><td class="num hm boss">${money(p.cost)}</td><td class="num"><b>${money(p.price)}</b></td><td class="hm">${n(p.warranty_months) ? p.warranty_months + ' months' : '—'}</td><td class="act"><button class="icon-btn boss" title="Adjust quantity" onclick="adjustStock('${p.id}')">±</button><button class="icon-btn boss" title="Edit" onclick="editProduct('${p.id}')">✏️</button><button class="icon-btn boss" title="Delete" onclick="deleteProduct('${p.id}')">🗑️</button></td></tr>`).join('') || '<tr><td colspan="7" class="empty">No products found. Tap "+ New product".</td></tr>'}
-  </tbody></table></div>`;
+  </tbody></table></div>
+  ${S.stock_adjustments.length ? `<div class="card boss" style="margin-top:14px"><h3>Stock adjustments</h3><div class="list">${S.stock_adjustments.slice(0, 15).map(x => `<div class="row"><span><b>${esc(x.product_name)}</b><br><span class="sub">${fmtD(x.date)} · ${esc(x.reason)}${x.note ? ' · ' + esc(x.note) : ''}</span></span><span style="text-align:right;white-space:nowrap"><b class="${n(x.qty) < 0 ? 'red' : 'green'}">${n(x.qty) > 0 ? '+' : ''}${n(x.qty)}</b>${n(x.qty) < 0 && LOSS_REASONS.includes(x.reason) ? `<br><span class="sub">loss ${money(-n(x.qty) * n(x.cost))}</span>` : ''}</span></div>`).join('')}</div></div>` : ''}`;
 };
 function editProduct(id, onCreated){
   const p = id ? byId('products', id) : (onCreated ? { qty: 0 } : {});
@@ -842,11 +891,48 @@ function editProduct(id, onCreated){
     render(); toast('✅ Saved');
   }) });
 }
+const ADJ_REASONS = { out: ['Damaged', 'Lost / stolen', 'Faulty / defective', 'Used in shop or installation', 'Stock count correction', 'Other'], in: ['Stock count correction', 'Returned by customer', 'Found', 'Other'] };
+const LOSS_REASONS = ['Damaged', 'Lost / stolen', 'Faulty / defective'];
+let ADJ = {};
 function adjustStock(id){
+  ADJ = { id, dir: 'out', qty: '', reason: 'Damaged', note: '' };
   const p = byId('products', id);
-  const F = [{ k:'delta', l:'Add (+) or remove (−)', type:'number', req:true, ph:'e.g. 10 or -2' }, { k:'why', l:'Reason', ph:'Stock count, damaged, lost…' }];
-  modal('Adjust quantity: ' + p.name, `<p class="sub" style="margin-top:0">Currently in stock: <b>${n(p.qty)} ${esc(p.unit||'')}</b>. For new stock bought from a supplier, use <a href="#buy" onclick="closeModal()">Purchases</a> so the supplier balance is tracked.</p>` + formHTML(F),
-    { onSave: () => guard(async () => { const o = readForm(F); if(!o.delta) return false; await changeStock(id, o.delta); render(); toast('✅ Quantity updated'); }) });
+  modal('Adjust stock: ' + p.name + (p.spec ? ' ' + p.spec : ''), '<div id="adjBox"></div>', { saveText: 'Save adjustment', onSave: saveAdjust });
+  drawAdj();
+}
+function drawAdj(){
+  const p = byId('products', ADJ.id), q = n(ADJ.qty), after = r2(n(p.qty) + (ADJ.dir === 'out' ? -q : q));
+  $('adjBox').innerHTML = `
+    <div class="rpcust"><div class="av">${n(p.qty)}</div><div><b>${esc(p.name)}</b><div class="sub">In stock now: ${n(p.qty)} ${esc(p.unit || '')}</div></div></div>
+    <div class="seg" style="grid-template-columns:1fr 1fr"><button type="button" class="${ADJ.dir === 'out' ? 'on' : ''}" onclick="ADJ.dir='out';ADJ.reason='Damaged';drawAdj()"><span>➖</span>Remove stock</button><button type="button" class="${ADJ.dir === 'in' ? 'on' : ''}" onclick="ADJ.dir='in';ADJ.reason='Stock count correction';drawAdj()"><span>➕</span>Add stock</button></div>
+    <label class="rplabel" for="adjQty">How many?</label>
+    <div class="rpamt"><span>${ADJ.dir === 'out' ? '−' : '+'}</span><input id="adjQty" inputmode="decimal" value="${esc(ADJ.qty)}" placeholder="0" oninput="ADJ.qty=this.value.replace(/[^0-9.]/g,'');this.value=ADJ.qty;drawAdjAfter()"></div>
+    <label class="rplabel" style="margin-top:14px">Reason</label>
+    <div class="chips" style="margin-top:0">${ADJ_REASONS[ADJ.dir].map(r => `<button type="button" class="chip ${ADJ.reason === r ? 'on' : ''}" onclick="ADJ.reason='${r}';drawAdj()">${r}</button>`).join('')}</div>
+    <div class="field"><label for="adjNote">Note</label><input id="adjNote" value="${esc(ADJ.note)}" oninput="ADJ.note=this.value" placeholder="e.g. cracked glass during delivery"></div>
+    <div class="rpafter" id="adjAfter"></div>
+    ${ADJ.dir === 'in' ? '<p class="hint">For new stock bought from a supplier, use <a href="#buy" onclick="closeModal()">Purchases</a> so the supplier balance is tracked.</p>' : ''}`;
+  drawAdjAfter();
+  const i = $('adjQty'); if(i && window.innerWidth > 900){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+}
+function drawAdjAfter(){
+  const p = byId('products', ADJ.id), q = n(ADJ.qty), el = $('adjAfter'); if(!el) return;
+  const after = r2(n(p.qty) + (ADJ.dir === 'out' ? -q : q));
+  if(q <= 0){ el.className = 'rpafter bad'; el.innerHTML = 'Enter how many'; return; }
+  if(after < 0){ el.className = 'rpafter bad'; el.innerHTML = `⚠️ Only ${n(p.qty)} in stock — you can't remove ${q}`; return; }
+  const loss = ADJ.dir === 'out' && LOSS_REASONS.includes(ADJ.reason) ? `<br><span class="boss">Loss: <b>${money(q * n(p.cost))}</b> at cost price</span>` : '';
+  el.className = ADJ.dir === 'out' ? 'rpafter bad' : 'rpafter ok';
+  el.innerHTML = `New quantity: <b>${n(p.qty)} → ${after} ${esc(p.unit || '')}</b>${loss}`;
+}
+async function saveAdjust(){
+  const p = byId('products', ADJ.id), q = r2(ADJ.qty);
+  if(q <= 0){ toast('Enter how many', true); return false; }
+  const delta = ADJ.dir === 'out' ? -q : q;
+  if(n(p.qty) + delta < 0){ toast(`Only ${n(p.qty)} in stock`, true); return false; }
+  loading(true);
+  await changeStock(ADJ.id, delta);
+  await ins('stock_adjustments', { product_id: p.id, product_name: p.name + (p.spec ? ' ' + p.spec : ''), qty: delta, reason: ADJ.reason, note: ADJ.note.trim(), cost: n(p.cost), date: today() });
+  loading(false); render(); toast(`✅ ${p.name}: ${delta > 0 ? '+' : ''}${delta} (${ADJ.reason})`);
 }
 function deleteProduct(id){
   const p = byId('products', id);
@@ -1242,34 +1328,6 @@ async function savePurchase(){
 }
 
 /* ---------- Purchase voucher ---------- */
-function purchaseHTML(p){
-  const x = byId('suppliers', p.supplier_id), st = S.settings, bal = r2(n(p.total) - n(p.paid)), [stt, cls] = purStatus(p);
-  const sub = sum(p.items || [], i => n(i.qty) * n(i.unit_cost ?? i.cost));
-  const qr = qrSVG(`${st.shop_name || 'Maal Energy'}\nPurchase ${recNo('PO', p.no)}\nSupplier ${x ? x.name : ''}\nDate ${fmtD(p.date)}\nTotal ${money(p.total)}\nPaid ${money(p.paid)}`);
-  return `<div class="vch">${voucherHead('Purchase voucher · Goods received', recNo('PO', p.no), whenOf(p))}
-    <div class="vbody">
-      <div class="vparty">
-        <div><span class="vl">Supplier</span><b>${esc(x ? x.name : '—')}</b>${x?.address ? `<span>${esc(x.address)}</span>` : ''}${p.invoice_no ? `<span>Supplier invoice: <b style="display:inline">${esc(p.invoice_no)}</b></span>` : ''}</div>
-        <div class="right"><span class="vl">Payment</span><span class="vpill">${PAY_ICON[p.method] || ''} ${esc(p.method || 'Cash')}</span><span class="vstat ${cls}">${stt}</span></div>
-      </div>
-      <table class="vitems"><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit cost</th><th class="num">Amount</th></tr></thead><tbody>
-      ${(p.items || []).map(i => { const u = n(i.unit_cost ?? i.cost); return `<tr><td><b>${esc(i.name)}</b>${i.unit_cost != null && n(i.cost) !== u ? `<div class="vsn">Landed cost ${money(i.cost)} each</div>` : ''}</td><td class="num">${n(i.qty)}</td><td class="num">${money(u)}</td><td class="num"><b>${money(n(i.qty) * u)}</b></td></tr>`; }).join('')}
-      </tbody></table>
-      <div class="vfoot">
-        <div class="vqr">${qr}${qr ? '<span>Purchase details</span>' : ''}</div>
-        <div class="vtot">
-          <div><span>Items</span><span>${money(sub)}</span></div>
-          ${n(p.shipping) ? `<div><span>Shipping & charges</span><span>${money(p.shipping)}</span></div>` : ''}
-          <div class="vgrand"><span>Total</span><span>${money(p.total)}</span></div>
-          <div><span>Paid</span><span>${money(p.paid)}</span></div>
-          ${bal > 0 ? `<div class="vdue"><span>On credit</span><span>${money(bal)}</span></div>` : ''}
-        </div>
-      </div>
-      ${p.ref ? `<p class="vnote">Payment reference: ${esc(p.ref)}</p>` : ''}${p.notes ? `<p class="vnote">${esc(p.notes)}</p>` : ''}
-      <div class="vsign"><div><span></span>Received by</div><div><span></span>Checked by</div></div>
-    </div>
-    <div class="vthanks">Goods received into stock at ${esc(st.shop_name || 'Maal Energy')}.</div></div>`;
-}
 function purchaseText(p){
   const x = byId('suppliers', p.supplier_id), st = S.settings;
   let t = `*${st.shop_name || 'Maal Energy'}* — Purchase voucher\n${recNo('PO', p.no)} · ${whenOf(p)}\nSupplier: ${x ? x.name : ''}${p.invoice_no ? '\nSupplier invoice: ' + p.invoice_no : ''}\n\n`;
@@ -1278,11 +1336,6 @@ function purchaseText(p){
   t += `\n*Total: ${money(p.total)}*\nPaid: ${money(p.paid)}\n`;
   if(n(p.total) - n(p.paid) > 0) t += `On credit: ${money(n(p.total) - n(p.paid))}\n`;
   return t;
-}
-function showPurchase(id){
-  const p = byId('purchases', id); if(!p) return;
-  const x = byId('suppliers', p.supplier_id);
-  modal('Purchase voucher', purchaseHTML(p), { extra: voucherButtons(`purchaseHTML(byId('purchases','${id}'))`, x?.phone, purchaseText(p), `purchaseText(byId('purchases','${id}'))`) });
 }
 function deletePurchase(id){
   const p = byId('purchases', id);
@@ -1352,6 +1405,8 @@ VIEWS.rep = () => {
   const jobOnly = sum(S.jobs.filter(j => !j.sale_id && j.status === 'Done' && inR(j.date || '')), 'fee');
   const installs = sum(sales, s => sum((s.items || []).filter(i => !i.product_id), i => n(i.qty) * n(i.price))) + jobOnly;
   const collected = sum(sales, 'paid') + sum(S.payments.filter(p => inR(p.date || '')), 'amount');
+  const losses = sum(S.stock_adjustments.filter(x => inR(x.date || '') && n(x.qty) < 0 && LOSS_REASONS.includes(x.reason)), x => -n(x.qty) * n(x.cost));
+  const net = gross + jobOnly - ex - losses;
   const prod = {};
   sales.forEach(s => (s.items || []).filter(i => i.product_id).forEach(i => { const k = i.name; prod[k] = prod[k] || { q: 0, r: 0, p: 0 }; prod[k].q += n(i.qty); prod[k].r += n(i.qty) * n(i.price); prod[k].p += n(i.qty) * (n(i.price) - n(i.cost)); }));
   const top = Object.entries(prod).sort((x, y) => y[1].r - x[1].r).slice(0, 10);
@@ -1367,9 +1422,10 @@ VIEWS.rep = () => {
     <div class="stat"><div class="l">Cost of goods sold</div><div class="v">${money(cogs)}</div></div>
     <div class="stat o"><div class="l">Gross profit</div><div class="v">${money(gross + jobOnly)}</div></div>
     <div class="stat r"><div class="l">Shop expenses</div><div class="v">${money(ex)}</div></div>
-    <div class="stat g"><div class="l">Net profit</div><div class="v ${gross + jobOnly - ex < 0 ? 'red' : 'green'}">${money(gross + jobOnly - ex)}</div></div>
+    <div class="stat r"><div class="l">Stock losses</div><div class="v">${money(losses)}</div><div class="s">damaged, lost, faulty</div></div>
+    <div class="stat g"><div class="l">Net profit</div><div class="v ${net < 0 ? 'red' : 'green'}">${money(net)}</div></div>
     <div class="stat"><div class="l">Cash collected</div><div class="v">${money(collected)}</div><div class="s">sales + debt payments</div></div>
-    <div class="stat"><div class="l">Installation income</div><div class="v">${money(installs)}</div></div>
+    <div class="stat"><div class="l">Services income</div><div class="v">${money(installs)}</div></div>
   </div>
   <div class="grid2">
     <div class="card"><h3>Top products</h3><table class="t"><thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Sales</th><th class="num">Profit</th></tr></thead><tbody>${top.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${v.q}</td><td class="num">${money(v.r)}</td><td class="num green">${money(v.p)}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">—</td></tr>'}</tbody></table></div>
@@ -1383,21 +1439,29 @@ VIEWS.rep = () => {
    ===================================================== */
 const SETF = [
   { k:'shop_name', l:'Shop name', req:true },
-  { k:'phone', l:'Shop phone' },
+  { k:'tagline', l:'Tagline (under the name)' },
+  { k:'phone', l:'Phone 1' },
+  { k:'phone2', l:'Phone 2' },
   { k:'address', l:'Address', full:true },
-  { k:'receipt_note', l:'Receipt footer text', type:'textarea', full:true }
+  { k:'bank_account', l:'Bank account (ACC)' },
+  { k:'zaad', l:'Zaad merchant / number' },
+  { k:'edahab', l:'eDahab merchant / number' },
+  { k:'quote_valid_days', l:'Quotation valid for (days)', type:'number' },
+  { k:'quote_thanks', l:'Thank-you text on quotations', type:'textarea', full:true },
+  { k:'receipt_note', l:'Thank-you text on receipts', type:'textarea', full:true },
+  { k:'footer_line', l:'Footer line on documents', full:true }
 ];
 VIEWS.set = () => `
   <div class="pagehead"><h2>⚙️ Settings</h2></div>
   <div class="grid2">
     <div>
-      ${isBoss() ? `<div class="card"><h3>Shop details</h3>${formHTML(SETF, S.settings)}<button class="btn" onclick="saveSettings()">Save</button></div>` : ''}
+      ${isBoss() ? `<div class="card"><h3>Shop details</h3>${formHTML(SETF, Object.fromEntries(SETF.map(f => [f.k, ST(f.k)])))}<button class="btn" onclick="saveSettings()">Save</button></div>` : ''}
       ${staffCard()}
     </div>
     <div>
       <div class="card"><h3>App</h3><p class="sub" style="margin-top:0">${isStandalone() ? '✅ Installed and running as an app.' : 'Install Maal Energy on this phone or computer so it opens like a normal app.'}</p>${isStandalone() ? '' : '<button class="btn or" onclick="installApp()">📲 Install app</button>'}</div>
       <div class="card boss"><h3>Backup</h3><p class="sub" style="margin-top:0">Your data is stored in Supabase. As an extra copy, download a backup (JSON) every month and keep it in Google Drive.</p><button class="btn sec" onclick="downloadBackup()">⬇️ Download backup</button></div>
-      <div class="card"><h3>Password</h3><div class="field"><label>New password</label><input id="newPass" type="password" autocomplete="new-password"></div><button class="btn sec" onclick="changePass()">Change password</button></div>
+      <div class="card"><h3>Password</h3>${pwField('newPass', 'New password (8+ characters)', 'new-password')}${pwField('newPass2', 'Confirm new password', 'new-password')}<button class="btn sec" onclick="changePass()">Change password</button></div>
       <div class="card"><h3>Account</h3><p class="sub" style="margin-top:0"><b>${esc(meName())}</b> · ${ROLES[ROLE] || ''}<br>${esc(USER?.email || '')}</p><button class="btn red" onclick="logout()">Sign out</button></div>
     </div>
   </div>`;
@@ -1407,10 +1471,11 @@ function staffCard(){
   return `<div class="card"><h3>👥 Staff & roles</h3>
     <div class="list">${list.map(m => `<div class="row"><span style="display:flex;gap:10px;align-items:center"><span class="av" style="width:36px;height:36px;font-size:13px">${esc((m.name || m.email).slice(0, 2).toUpperCase())}</span><span><b>${esc(m.name || m.email)}</b>${m.user_id === USER.id ? ' <span class="sub">(you)</span>' : ''}<br><span class="sub">${esc(m.email)}${m.user_id ? '' : ' · has not signed in yet'}</span></span></span><span style="white-space:nowrap"><span class="badge ${!m.active ? 'err' : m.role === 'owner' ? 'warn' : 'blue'}">${ROLES[m.role] || m.role}${m.active ? '' : ' · off'}</span>${m.user_id === USER.id ? '' : `<button class="icon-btn" onclick="editMember('${esc(m.email)}')">✏️</button>`}</span></div>`).join('')}</div>
     <button class="btn" style="margin-top:10px" onclick="editMember()">+ Add staff</button>
-    <details style="margin-top:12px"><summary class="sub" style="cursor:pointer">How to add a staff member</summary><ol class="sub" style="padding-left:18px;margin:8px 0 0">
-      <li>Supabase → Authentication → Users → <b>Add user</b> (their email + a password, tick Auto Confirm). Or <b>Invite user</b> to email them a link.</li>
-      <li>Here, tap <b>+ Add staff</b> with the same email and choose their role.</li>
-      <li>Send them the app link. They sign in with that email and password.</li></ol></details></div>`;
+    <details style="margin-top:12px" ${S.members.length <= 1 ? 'open' : ''}><summary class="sub" style="cursor:pointer">How to add a staff member</summary><ol class="sub" style="padding-left:18px;margin:8px 0 0">
+      <li>Tap <b>+ Add staff</b>, enter their name and email, and choose a role.</li>
+      <li>Send them the app link: <b>${esc(appUrl())}</b></li>
+      <li>They tap <b>New staff? Create account</b>, use that same email and choose their own password, then confirm the email we send them.</li>
+      <li>Only emails you added here can create an account.</li></ol></details></div>`;
 }
 const MEMF = () => [
   { k:'name', l:'Name', req:true },
@@ -1428,7 +1493,7 @@ function editMember(email){
       const q = email ? db.from('members').update({ name: o.name, role: o.role, active: o.active }).eq('email', email) : db.from('members').insert(o);
       const { data, error } = await q.select().single(); if(error) throw error;
       const i = S.members.findIndex(x => x.email === data.email); if(i >= 0) S.members[i] = data; else S.members.push(data);
-      render(); toast('✅ ' + (email ? 'Staff updated' : 'Staff added — now create their login in Supabase'));
+      render(); toast('✅ ' + (email ? 'Staff updated' : 'Staff added — send them the app link to create their account'));
     }) });
   if(email) $('f_email').readOnly = true;
 }
@@ -1451,7 +1516,294 @@ function downloadBackup(){
 }
 async function changePass(){
   const p = $('newPass').value; if(p.length < 8){ toast('Password must be at least 8 characters', true); return; }
-  const { error } = await db.auth.updateUser({ password: p }); if(error) fail(error); else { $('newPass').value = ''; toast('✅ Password changed'); }
+  if(p !== $('newPass2').value){ toast('The two passwords do not match', true); return; }
+  const { error } = await db.auth.updateUser({ password: p }); if(error) fail(error); else { $('newPass').value = ''; $('newPass2').value = ''; toast('✅ Password changed'); }
+}
+
+/* =====================================================
+   DOCUMENTS (A4): invoice, receipts, vouchers, quotation
+   ===================================================== */
+const DOC_DEF = { phone: '0634458770', phone2: '0634447604', bank_account: 'HRGD119626', zaad: '486651', edahab: '701373',
+  tagline: 'Solar • Electrical • Renewable Energy Solutions', footer_line: 'Reliable Solar & Electrical Solutions',
+  quote_thanks: 'Thank you for choosing MAAL ENERGY. We appreciate the opportunity to provide renewable energy and electrical solutions for your project.', quote_valid_days: 16 };
+const ST = k => { const v = S.settings[k]; return v == null || v === '' ? (DOC_DEF[k] ?? '') : v; };
+const WEEKDAY = s => { const d = new Date((s || today()) + 'T12:00:00'); return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { weekday: 'long' }); };
+const fmtDay = s => s ? WEEKDAY(s) + ', ' + fmtD(s) : '';
+function whenOf(r){ const d = r.created_at ? new Date(r.created_at) : null; return fmtDay(r.date) + (d && !isNaN(d) ? ' · ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : ''); }
+const telLine = () => [ST('phone'), ST('phone2')].filter(Boolean).join('  |  ');
+const accLine = () => [ST('bank_account') && 'ACC : ' + ST('bank_account'), ST('zaad') && 'Zaad ' + ST('zaad'), ST('edahab') && 'eDahab ' + ST('edahab')].filter(Boolean).join('  |  ');
+const payAccounts = () => [ST('zaad') && 'Zd/' + ST('zaad'), ST('edahab') && 'Ed/' + ST('edahab'), ST('bank_account') && 'Bank ' + ST('bank_account')].filter(Boolean).join('   ');
+const nameOfUser = uid => { const m = S.members.find(x => x.user_id && x.user_id === uid); return m ? (m.name || m.email) : ''; };
+
+function docHTML(d){
+  const shop = (S.settings.shop_name || 'Maal Energy');
+  const rows = (d.items || []).map((it, i) => `<tr><td class="c">${i + 1}</td><td>${esc(it.d)}${it.sub ? `<div class="dsub">${it.sub}</div>` : ''}</td><td class="c">${it.q === '' ? '' : n(it.q).toFixed(2)}</td><td class="r">${it.p === '' ? '' : money(it.p)}</td><td class="r amt">${money(it.a)}</td></tr>`);
+  for(let i = rows.length; i < (d.minRows ?? 6); i++) rows.push(`<tr><td class="c">${i + 1}</td><td></td><td></td><td></td><td class="r amt">${money(0)}</td></tr>`);
+  return `<div class="a4" data-file="${esc((shop + ' ' + d.title + ' ' + d.no).replace(/[^A-Za-z0-9\- ]/g, '').trim().replace(/\s+/g, '-'))}">
+    <div class="dh">
+      <div class="dlogo"><img src="maal-energy-logo.png" alt=""></div>
+      <div class="dname"><div class="dnrow"><h1>${esc(shop.toUpperCase())}</h1><div class="dtag">${esc(d.title)}</div></div>
+        ${telLine() ? `<div class="dtel">Tel: ${esc(telLine())}</div>` : ''}${accLine() ? `<div class="dacc">${esc(accLine())}</div>` : ''}${ST('tagline') ? `<div class="dslog">${esc(ST('tagline'))}</div>` : ''}</div>
+    </div>
+    <div class="dbar"></div>
+    <div class="dgrid">
+      <div><div class="dsec">${d.leftTitle}</div>${d.left.map(([l, v]) => `<div class="drow"><b>${l}</b><span>${v ?? ''}</span></div>`).join('')}</div>
+      <div><div class="dsec">${d.rightTitle}</div>${d.right.map(([l, v]) => `<div class="drow"><b>${l}</b><span>${v ?? ''}</span></div>`).join('')}</div>
+    </div>
+    <table class="dit"><thead><tr><th class="c" style="width:44px">No.</th><th>${d.descLabel || 'Description of Work / Materials'}</th><th class="c" style="width:70px">Qty</th><th class="r" style="width:110px">${d.priceLabel || 'Unit Price'}</th><th class="r" style="width:120px">Amount</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+    <div class="dbottom">
+      <div class="dnotes"><b>NOTES / SCOPE:</b>${d.notes ? `<div style="margin-top:4px;white-space:pre-wrap">${esc(d.notes)}</div>` : ''}${d.qr ? `<div class="dqr">${d.qr}</div>` : ''}</div>
+      <div class="dtot">${(d.totals || []).map(([l, v]) => `<div><span>${l}</span><span>${v}</span></div>`).join('')}
+        <div class="gr"><span>${d.grand[0]}</span><span>${d.grand[1]}</span></div>
+        ${(d.after || []).map(([l, v, c]) => `<div class="${c || ''}"><span>${l}</span><span>${v}</span></div>`).join('')}</div>
+    </div>
+    <div class="dbarT" style="margin-top:22px">PAYMENT DETAILS &amp; TERMS</div>
+    <div class="dtgrid">
+      <div>${(d.terms || []).map(([l, v]) => `<div class="dterm"><b>${l}</b><span>${v}</span></div>`).join('')}</div>
+      <div class="dthanks">${esc(d.thanks || '')}</div>
+    </div>
+    <div class="dprep">${(d.sign || [['Prepared By', d.prepared || '']]).map(([l, v]) => `<div><b>${l}:</b> <span class="dline">${esc(v || '')}</span></div>`).join('')}</div>
+    <div class="dfoot">${esc(ST('footer_line'))}</div>
+  </div>`;
+}
+function docFrame(html){ return `<div class="docfit">${html}</div>`; }
+function fitDocs(){ document.querySelectorAll('.docfit').forEach(w => { const a = w.firstElementChild; if(!a) return; const s = Math.min(1, w.clientWidth / 794); a.style.transform = `scale(${s})`; w.style.height = Math.ceil(a.offsetHeight * s) + 'px'; }); }
+window.addEventListener('resize', fitDocs);
+const termsRows = extra => [['Account :', esc(payAccounts())], ['Tele :', esc([ST('phone'), ST('phone2')].filter(Boolean).join(' / '))], ...(extra || [])].filter(r => r[1]);
+
+/* sales receipt / invoice */
+function receiptHTML(s){
+  const c = s.customer_id ? byId('customers', s.customer_id) : null, bal = r2(n(s.total) - n(s.paid)), [stt] = statusOf(s.total, s.paid);
+  const sub = sum(s.items || [], i => n(i.qty) * n(i.price)), by = nameOfUser(s.user_id);
+  return docHTML({ title: bal > 0 ? 'Invoice' : 'Receipt', no: recNo('INV', s.no),
+    leftTitle: 'CUSTOMER DETAILS', left: [['Client :', esc(c ? c.name : 'Walk-in customer')], ['Address :', esc(c?.address || '')], ['Served by :', esc(by)]],
+    rightTitle: bal > 0 ? 'INVOICE DETAILS' : 'RECEIPT DETAILS', right: [['Invoice No. :', recNo('INV', s.no)], ['Date :', whenOf(s)], ['Payment :', esc(s.method) + ' · <b>' + stt + '</b>'], ['Currency :', '$ (USD)']],
+    items: (s.items || []).map(i => ({ d: i.name, sub: [i.pkg && '🎁 ' + esc(i.pkg), (i.serials || []).length && 'S/N ' + esc(i.serials.join(', ')), n(i.warranty_months) && `Warranty ${i.warranty_months} months · until ${fmtD(addMonths(s.date, i.warranty_months).toISOString().slice(0, 10))}`].filter(Boolean).join(' · '), q: i.qty, p: i.price, a: n(i.qty) * n(i.price) })),
+    totals: [['Subtotal', money(sub)], ['Discount', n(s.discount) ? '−' + money(s.discount) : money(0)]],
+    grand: ['GRAND TOTAL', money(s.total)], after: [['Paid', money(s.paid)], ...(bal > 0 ? [['Balance due', money(bal), 'due']] : [])],
+    notes: s.notes, terms: termsRows([['Warranty :', 'Keep this receipt for warranty claims']]), thanks: S.settings.receipt_note || 'Thank you for your business!',
+    prepared: by, qr: qrSVG(`${S.settings.shop_name || 'Maal Energy'}\n${recNo('INV', s.no)}\n${fmtDay(s.date)}\nTotal ${money(s.total)}\nPaid ${money(s.paid)}\n${stt}`) });
+}
+/* payment receipt (customer) / payment voucher (supplier) */
+function payVoucherHTML(p, kind){
+  const supp = kind === 'supp', x = supp ? byId('suppliers', p.supplier_id) : byId('customers', p.customer_id);
+  const after = p.balance_after != null ? n(p.balance_after) : (supp ? suppBalance(p.supplier_id) : custBalance(p.customer_id)), before = r2(after + n(p.amount));
+  const no = recNo(supp ? 'PV' : 'PAY', p.no);
+  return docHTML({ title: supp ? 'Payment Voucher' : 'Receipt', no, minRows: 3, descLabel: 'Description', priceLabel: 'Balance before',
+    leftTitle: supp ? 'PAID TO' : 'RECEIVED FROM', left: [[supp ? 'Supplier :' : 'Client :', esc(x ? x.name : '—')], ['Address :', esc(x?.address || '')]],
+    rightTitle: supp ? 'VOUCHER DETAILS' : 'RECEIPT DETAILS', right: [['No. :', no], ['Date :', whenOf(p)], ['Method :', esc(p.method || 'Cash')], ['Reference :', esc(p.ref || '—')]],
+    items: [{ d: supp ? 'Payment to supplier on account' : 'Payment received on account', sub: p.note ? esc(p.note) : '', q: 1, p: before, a: n(p.amount) }],
+    totals: [['Previous balance', money(before)], ['This payment', '−' + money(p.amount)]],
+    grand: [supp ? 'AMOUNT PAID' : 'AMOUNT RECEIVED', money(p.amount)], after: [['Remaining balance', after > 0 ? money(after) : 'Fully paid ✓', after > 0 ? 'due' : 'okk']],
+    terms: termsRows(), thanks: supp ? 'Payment made by ' + (S.settings.shop_name || 'Maal Energy') + '.' : 'Thank you for your payment.',
+    sign: supp ? [['Paid by', nameOfUser(p.user_id)], ['Received by', '']] : [['Received by', nameOfUser(p.user_id)]],
+    qr: qrSVG(`${S.settings.shop_name || 'Maal Energy'}\n${no}\n${fmtDay(p.date)}\nAmount ${money(p.amount)}\nBalance ${money(after)}`) });
+}
+/* purchase voucher */
+function purchaseHTML(p){
+  const x = byId('suppliers', p.supplier_id), bal = r2(n(p.total) - n(p.paid)), [stt] = purStatus(p);
+  const sub = sum(p.items || [], i => n(i.qty) * n(i.unit_cost ?? i.cost));
+  return docHTML({ title: 'Purchase Voucher', no: recNo('PO', p.no), priceLabel: 'Unit Cost',
+    leftTitle: 'SUPPLIER DETAILS', left: [['Supplier :', esc(x ? x.name : '—')], ['Address :', esc(x?.address || '')], ['Supplier Inv. :', esc(p.invoice_no || '')]],
+    rightTitle: 'PURCHASE DETAILS', right: [['PO No. :', recNo('PO', p.no)], ['Date :', whenOf(p)], ['Payment :', esc(p.method || 'Cash') + ' · <b>' + stt + '</b>'], ['Reference :', esc(p.ref || '—')]],
+    items: (p.items || []).map(i => ({ d: i.name, sub: i.unit_cost != null && n(i.cost) !== n(i.unit_cost) ? 'Landed cost ' + money(i.cost) + ' each' : '', q: i.qty, p: n(i.unit_cost ?? i.cost), a: n(i.qty) * n(i.unit_cost ?? i.cost) })),
+    totals: [['Subtotal', money(sub)], ['Shipping / Other', money(p.shipping || 0)]],
+    grand: ['GRAND TOTAL', money(p.total)], after: [['Paid', money(p.paid)], ...(bal > 0 ? [['On credit', money(bal), 'due']] : [])],
+    notes: p.notes, terms: termsRows(), thanks: 'Goods received into stock at ' + (S.settings.shop_name || 'Maal Energy') + '.',
+    sign: [['Received by', nameOfUser(p.user_id)], ['Checked by', '']],
+    qr: qrSVG(`${S.settings.shop_name || 'Maal Energy'}\n${recNo('PO', p.no)}\n${fmtDay(p.date)}\nTotal ${money(p.total)}`) });
+}
+
+/* ---------- Share as image / PDF ---------- */
+let PENDING_SHARE = null;
+async function renderDoc(html){
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:-12000px;top:0;width:794px;background:#fff;z-index:-1';
+  box.innerHTML = html; document.body.appendChild(box);
+  const el = box.querySelector('.a4'); el.style.transform = 'none';
+  await Promise.all([...box.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+  try { return { canvas: await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false }), name: el.dataset.file || 'document' }; }
+  finally { box.remove(); }
+}
+async function shareDoc(html, type){
+  if(!window.html2canvas || (type === 'pdf' && !window.jspdf)){ toast('Sharing is still loading — try again in a moment', true); return; }
+  loading(true);
+  try {
+    const { canvas, name } = await renderDoc(html);
+    let blob, file;
+    if(type === 'pdf'){
+      const { jsPDF } = window.jspdf, pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+      const W = 210, H = 297, img = canvas.toDataURL('image/jpeg', 0.92), h = canvas.height * W / canvas.width;
+      for(let y = 0; y < h; y += H){ if(y > 0) pdf.addPage(); pdf.addImage(img, 'JPEG', 0, -y, W, h); }
+      blob = pdf.output('blob'); file = name + '.pdf';
+    } else { blob = await new Promise(r => canvas.toBlob(r, 'image/png')); file = name + '.png'; }
+    loading(false);
+    await shareFile(blob, file);
+  } catch(e){ fail(e); }
+}
+async function shareFile(blob, filename){
+  const f = new File([blob], filename, { type: blob.type });
+  if(navigator.canShare && navigator.canShare({ files: [f] })){
+    try { await navigator.share({ files: [f], title: filename }); return; }
+    catch(e){
+      if(e.name === 'AbortError') return;
+      if(e.name === 'NotAllowedError'){ PENDING_SHARE = f; modal('Ready to send', `<p style="margin:0">📎 <b>${esc(filename)}</b> is ready. Tap <b>Share</b> and choose WhatsApp.</p>`, { saveText: 'Share', onSave: async () => { const x = PENDING_SHARE; PENDING_SHARE = null; await navigator.share({ files: [x], title: x.name }); } }); return; }
+    }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('📥 Saved ' + filename + ' — attach it in WhatsApp');
+}
+function voucherButtons(printExpr, phone, text, textExpr){
+  return `<button class="btn sec" onclick="printHTML(${printExpr})">🖨️ Print</button>` +
+    `<button class="btn wa" onclick="shareDoc(${printExpr},'png')">🖼️ Image</button>` +
+    `<button class="btn wa" onclick="shareDoc(${printExpr},'pdf')">📄 PDF</button>` +
+    (phone ? `<a class="btn ghost" target="_blank" rel="noopener" href="${waLink(phone, text)}">💬 Text</a>` : `<button class="btn ghost" onclick="copyText(${textExpr})">💬 Copy text</button>`);
+}
+function showDoc(title, html, extra){ modal(title, docFrame(html), { wide: true, extra }); requestAnimationFrame(fitDocs); setTimeout(fitDocs, 200); }
+function showReceipt(id){
+  const s = byId('sales', id); if(!s) return;
+  const c = s.customer_id ? byId('customers', s.customer_id) : null;
+  showDoc(n(s.total) - n(s.paid) > 0 ? 'Invoice' : 'Sales receipt', receiptHTML(s), voucherButtons(`receiptHTML(byId('sales','${id}'))`, c?.phone, receiptText(s), `receiptText(byId('sales','${id}'))`) + (isBoss() ? `<button class="btn ghost" onclick="editDocDate('sales','${id}')">📅 Date</button>` : ''));
+}
+function showPayment(id){
+  const p = byId('payments', id); if(!p) return; const c = byId('customers', p.customer_id);
+  showDoc('Payment receipt', payVoucherHTML(p, 'cust'), voucherButtons(`payVoucherHTML(byId('payments','${id}'),'cust')`, c?.phone, payVoucherText(p, 'cust'), `payVoucherText(byId('payments','${id}'),'cust')`) + (isBoss() ? `<button class="btn ghost" onclick="editDocDate('payments','${id}')">📅 Date</button>` : ''));
+}
+function showSupplierPayment(id){
+  const p = byId('supplier_payments', id); if(!p) return; const x = byId('suppliers', p.supplier_id);
+  showDoc('Payment voucher', payVoucherHTML(p, 'supp'), voucherButtons(`payVoucherHTML(byId('supplier_payments','${id}'),'supp')`, x?.phone, payVoucherText(p, 'supp'), `payVoucherText(byId('supplier_payments','${id}'),'supp')`) + `<button class="btn ghost" onclick="editDocDate('supplier_payments','${id}')">📅 Date</button>`);
+}
+function showPurchase(id){
+  const p = byId('purchases', id); if(!p) return; const x = byId('suppliers', p.supplier_id);
+  showDoc('Purchase voucher', purchaseHTML(p), voucherButtons(`purchaseHTML(byId('purchases','${id}'))`, x?.phone, purchaseText(p), `purchaseText(byId('purchases','${id}'))`) + `<button class="btn ghost" onclick="editDocDate('purchases','${id}')">📅 Date</button>`);
+}
+const DOC_SHOW = { sales: showReceipt, payments: showPayment, supplier_payments: showSupplierPayment, purchases: showPurchase, quotes: id => showQuote(id) };
+function editDocDate(t, id){
+  const r = byId(t, id), F = [{ k:'date', l:'Date', type:'date', req:true }];
+  modal('Change date', formHTML(F, { date: r.date }) + `<p class="hint">Now: ${fmtDay(r.date)}</p>`, { onSave: () => guard(async () => { const o = readForm(F); await upd(t, id, { date: o.date }); render(); toast('✅ Date changed to ' + fmtDay(o.date)); setTimeout(() => DOC_SHOW[t](id), 60); }) });
+}
+
+/* =====================================================
+   QUOTATIONS
+   ===================================================== */
+let QUOTE_F = 'open', QT = {};
+const QUOTE_ST = ['Draft', 'Sent', 'Accepted', 'Declined', 'Converted'];
+function quoteCalc(q){
+  const sub = r2(sum(q.items || q.lines || [], l => n(l.qty) * n(l.price))), disc = n(q.discount), tax = r2((sub - disc) * n(q.tax_pct) / 100), del = n(q.delivery);
+  return { sub, disc, tax, del, total: r2(sub - disc + tax + del) };
+}
+function resetQT(){ QT = { id: null, customer_id: '', client: '', contact: '', site: '', date: today(), valid_days: n(ST('quote_valid_days')) || 16, lines: [], discount: 0, tax_pct: 0, delivery: 0, notes: '', status: 'Draft', q: '' }; }
+resetQT();
+const validUntil = (date, days) => { const d = new Date((date || today()) + 'T12:00:00'); d.setDate(d.getDate() + n(days)); const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
+const quoteClient = q => q.customer_id ? (byId('customers', q.customer_id)?.name || q.client) : q.client;
+VIEWS.quotes = () => {
+  const open = S.quotes.filter(q => ['Draft', 'Sent'].includes(q.status)), m = monthStr();
+  const list = S.quotes.filter(q => QUOTE_F === 'all' || (QUOTE_F === 'open' ? ['Draft', 'Sent'].includes(q.status) : q.status === QUOTE_F));
+  return `
+  <div class="pagehead"><h2>📝 Quotations</h2><button class="btn or" onclick="newQuote()">+ New quotation</button></div>
+  <div class="stats">
+    <div class="stat b"><div class="l">Open quotations</div><div class="v">${money(sum(open, 'total'))}</div><div class="s">${open.length} waiting</div></div>
+    <div class="stat g"><div class="l">Won this month</div><div class="v">${money(sum(S.quotes.filter(q => ['Accepted', 'Converted'].includes(q.status) && (q.date || '').startsWith(m)), 'total'))}</div></div>
+    <div class="stat"><div class="l">All quotations</div><div class="v">${S.quotes.length}</div></div>
+  </div>
+  <div class="tabs">${[['open', 'Open'], ['Accepted', 'Accepted'], ['Converted', 'Converted'], ['Declined', 'Declined'], ['all', 'All']].map(([k, l]) => `<span class="tab ${QUOTE_F === k ? 'on' : ''}" onclick="QUOTE_F='${k}';render()">${l}</span>`).join('')}</div>
+  <div class="tablewrap"><table class="t"><thead><tr><th>No.</th><th>Date</th><th>Client / project</th><th class="num">Total</th><th>Status</th><th></th></tr></thead><tbody>
+  ${list.map(q => { const exp = q.valid_until && q.valid_until < today() && ['Draft', 'Sent'].includes(q.status); return `<tr><td style="white-space:nowrap"><b>${recNo('QT', q.no)}</b></td><td>${fmtD(q.date)}${exp ? '<div class="sub red">expired</div>' : ''}</td><td>${esc(quoteClient(q) || '—')}<div class="sub">${esc(q.site || '')}</div></td><td class="num"><b>${money(q.total)}</b></td><td><select class="inp" style="padding:5px 8px;width:auto" onchange="setQuoteStatus('${q.id}',this.value)">${opts(QUOTE_ST, q.status)}</select></td><td class="act"><button class="icon-btn" title="View" onclick="showQuote('${q.id}')">🧾</button><button class="icon-btn" title="Edit" onclick="editQuote('${q.id}')">✏️</button><button class="icon-btn" title="Copy" onclick="editQuote('${q.id}',true)">⧉</button>${q.status !== 'Converted' ? `<button class="icon-btn" title="Convert to sale" onclick="quoteToSale('${q.id}')">🛒</button>` : ''}<button class="icon-btn boss" title="Delete" onclick="deleteQuote('${q.id}')">🗑️</button></td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">No quotations. Tap "+ New quotation".</td></tr>'}
+  </tbody></table></div>`;
+};
+function newQuote(){ resetQT(); go('newquote'); }
+function editQuote(id, copy){
+  const q = byId('quotes', id); resetQT();
+  Object.assign(QT, { id: copy ? null : q.id, customer_id: q.customer_id || '', client: q.client || '', contact: q.contact || '', site: q.site || '', date: copy ? today() : q.date, valid_days: q.valid_days || QT.valid_days, lines: (q.items || []).map(l => ({ ...l })), discount: n(q.discount), tax_pct: n(q.tax_pct), delivery: n(q.delivery), notes: q.notes || '', status: copy ? 'Draft' : q.status });
+  go('newquote');
+}
+VIEWS.newquote = () => `
+  <div class="pagehead"><h2>📝 ${QT.id ? 'Edit quotation ' + recNo('QT', byId('quotes', QT.id)?.no) : 'New quotation'}</h2><button class="btn ghost sm" onclick="go('quotes')">← Quotations</button></div>
+  <div class="pos">
+    <div class="card">
+      <div class="toolbar" style="margin-bottom:10px"><input class="inp" placeholder="🔍 Search products or packages…" value="${esc(QT.q)}" oninput="QT.q=this.value;drawQList()" style="flex:1;min-width:180px"><button class="btn sec sm" onclick="addQLine()">+ Custom line</button></div>
+      <div class="chips" style="margin-top:0">${['Installation service', 'Transportation', 'Electric accessories', 'Earthing system', 'Support frame'].map(x => `<button type="button" class="chip" onclick="addQLine('${x}')">+ ${x}</button>`).join('')}</div>
+      <div class="pgrid" id="qList"></div>
+    </div>
+    <div class="card" id="qCart"></div>
+  </div>`;
+AFTER.newquote = () => { drawQList(); drawQCart(); };
+function drawQList(){
+  const el = $('qList'); if(!el) return; const q = QT.q.toLowerCase();
+  el.innerHTML = S.packages.filter(k => !q || k.name.toLowerCase().includes(q)).map(k => `<button class="pitem pk" onclick="addQPackage('${k.id}')"><b>🎁 ${esc(k.name)}</b><div class="pr">${money(k.price)}</div></button>`).join('') +
+    S.products.filter(p => p.active !== false && (!q || (p.name + ' ' + (p.brand || '') + ' ' + (p.spec || '')).toLowerCase().includes(q))).sort((a, b) => a.name.localeCompare(b.name))
+      .map(p => `<button class="pitem" onclick="addQProduct('${p.id}')"><b>${esc(p.name)}</b><span class="sub">${esc([p.brand, p.spec].filter(Boolean).join(' · '))}</span><div class="pr">${money(p.price)}</div></button>`).join('') || '<div class="empty" style="grid-column:1/-1">No products yet — use "+ Custom line".</div>';
+}
+function addQProduct(pid){ const p = byId('products', pid); const l = QT.lines.find(x => x.product_id === pid); if(l) l.qty = n(l.qty) + 1; else QT.lines.push({ product_id: pid, name: p.name + (p.spec ? ' ' + p.spec : ''), qty: 1, price: n(p.price), cost: n(p.cost) }); drawQCart(); }
+function addQPackage(kid){ const k = byId('packages', kid); (k.items || []).forEach(i => { const p = byId('products', i.product_id); if(p) QT.lines.push({ product_id: p.id, name: p.name + (p.spec ? ' ' + p.spec : ''), qty: n(i.qty), price: n(p.price), cost: n(p.cost) }); }); const full = sum((k.items || []), i => n(byId('products', i.product_id)?.price) * n(i.qty)); if(full > n(k.price)) QT.discount = r2(n(QT.discount) + full - n(k.price)); if(n(k.install_fee)) QT.lines.push({ product_id: null, name: 'Installation service', qty: 1, price: n(k.install_fee), cost: 0 }); toast('🎁 ' + k.name + ' added'); drawQCart(); }
+function addQLine(name){ QT.lines.push({ product_id: null, name: name || '', qty: 1, price: 0, cost: 0 }); drawQCart(); setTimeout(() => { const i = document.querySelectorAll('#qCart .qname'); if(i.length && !name) i[i.length - 1].focus(); }, 50); }
+function drawQCart(){
+  const el = $('qCart'); if(!el) return; const t = quoteCalc(QT);
+  const custs = S.customers.slice().sort((a, b) => a.name.localeCompare(b.name)).map(c => [c.id, c.name]);
+  el.innerHTML = `
+    <div class="fgrid">
+      <div class="field full"><label>Customer</label><div class="toolbar"><select class="inp" style="flex:1" onchange="QT.customer_id=this.value;drawQCart()"><option value="">— Not registered (type name below) —</option>${opts(custs, QT.customer_id)}</select><button class="btn sec sm" onclick="editCustomer(null,true)">+ New</button></div></div>
+      ${QT.customer_id ? '' : `<div class="field"><label>Client / company</label><input value="${esc(QT.client)}" oninput="QT.client=this.value" placeholder="e.g. ABC Construction"></div>`}
+      <div class="field"><label>Contact person</label><input value="${esc(QT.contact)}" oninput="QT.contact=this.value"></div>
+      <div class="field ${QT.customer_id ? '' : 'full'}"><label>Project / site</label><input value="${esc(QT.site)}" oninput="QT.site=this.value" placeholder="e.g. Dam water pump"></div>
+      <div class="field"><label>Quote date</label><input type="date" value="${QT.date}" onchange="QT.date=this.value;drawQCart()"><div class="hint">${fmtDay(QT.date)}</div></div>
+      <div class="field"><label>Valid for (days)</label><input inputmode="numeric" value="${QT.valid_days}" onchange="QT.valid_days=n(this.value);drawQCart()"><div class="hint">until ${fmtDay(validUntil(QT.date, QT.valid_days))}</div></div>
+    </div>
+    <h3 style="margin-top:4px">Items (${QT.lines.length})</h3>
+    ${QT.lines.length ? QT.lines.map((l, i) => `<div class="cartline"><div class="top"><input class="inp qname" style="padding:7px 9px;font-weight:700" value="${esc(l.name)}" placeholder="Description" oninput="QT.lines[${i}].name=this.value"><b style="white-space:nowrap;padding-left:8px">${money(n(l.qty) * n(l.price))}</b></div>
+      <div class="ctrl"><span class="sub">Qty</span><input class="pr" style="width:70px" value="${l.qty}" inputmode="decimal" onchange="QT.lines[${i}].qty=n(this.value);drawQCart()"><span class="sub">× $</span><input class="pr" value="${l.price}" inputmode="decimal" onchange="QT.lines[${i}].price=n(this.value);drawQCart()"><button class="icon-btn" onclick="QT.lines.splice(${i},1);drawQCart()">✕</button></div></div>`).join('') : '<div class="empty">Tap products, packages or "+ Custom line".</div>'}
+    <div class="fgrid" style="margin-top:12px"><div class="field"><label>Discount ($)</label><input value="${QT.discount}" inputmode="decimal" onchange="QT.discount=n(this.value);drawQCart()"></div><div class="field"><label>Tax / VAT (%)</label><input value="${QT.tax_pct}" inputmode="decimal" onchange="QT.tax_pct=n(this.value);drawQCart()"></div><div class="field"><label>Delivery / other ($)</label><input value="${QT.delivery}" inputmode="decimal" onchange="QT.delivery=n(this.value);drawQCart()"></div><div class="field"><label>Status</label><select onchange="QT.status=this.value">${opts(QUOTE_ST.filter(s => s !== 'Converted'), QT.status)}</select></div></div>
+    <div class="field"><label>Notes / scope of work</label><textarea rows="3" oninput="QT.notes=this.value" placeholder="e.g. Supply and install a 5.5kW solar water pump system at the dam site.">${esc(QT.notes)}</textarea></div>
+    <div class="totals"><div class="row"><span>Subtotal</span><span>${money(t.sub)}</span></div>${t.disc ? `<div class="row"><span>Discount</span><span class="red">−${money(t.disc)}</span></div>` : ''}${t.tax ? `<div class="row"><span>Tax / VAT (${n(QT.tax_pct)}%)</span><span>${money(t.tax)}</span></div>` : ''}${t.del ? `<div class="row"><span>Delivery / other</span><span>${money(t.del)}</span></div>` : ''}<div class="row"><span><b>Grand total</b></span><span class="big">${money(t.total)}</span></div></div>
+    <button class="btn or block" style="margin-top:10px" onclick="saveQuote()" ${QT.lines.length ? '' : 'disabled'}>💾 Save quotation · ${money(t.total)}</button>`;
+}
+async function saveQuote(){
+  if(!QT.lines.length) return;
+  if(!QT.customer_id && !QT.client.trim()){ toast('Enter the client name (or choose a customer)', true); return; }
+  if(QT.lines.some(l => !String(l.name).trim())){ toast('Every line needs a description', true); return; }
+  const t = quoteCalc(QT);
+  const o = { customer_id: QT.customer_id || null, client: QT.customer_id ? (byId('customers', QT.customer_id)?.name || '') : QT.client.trim(), contact: QT.contact.trim(), site: QT.site.trim(), date: QT.date || today(), valid_days: n(QT.valid_days), valid_until: validUntil(QT.date, QT.valid_days), items: QT.lines.map(l => ({ product_id: l.product_id || null, name: String(l.name).trim(), qty: n(l.qty), price: n(l.price), cost: n(l.cost) })), discount: t.disc, tax_pct: n(QT.tax_pct), delivery: t.del, total: t.total, notes: QT.notes.trim(), status: QT.status };
+  loading(true);
+  try {
+    const q = QT.id ? await upd('quotes', QT.id, o) : await ins('quotes', o);
+    loading(false); resetQT(); go('quotes'); toast('✅ Quotation saved'); setTimeout(() => showQuote(q.id), 80);
+  } catch(e){ fail(e); }
+}
+function quoteHTML(q){
+  const c = q.customer_id ? byId('customers', q.customer_id) : null, t = quoteCalc(q), by = nameOfUser(q.user_id);
+  return docHTML({ title: 'Quotation', no: recNo('QT', q.no),
+    leftTitle: 'CUSTOMER / PROJECT DETAILS', left: [['Client / Co. :', esc(quoteClient(q) || '')], ['Contact P. :', esc(q.contact || '')], ['Address :', esc(c?.address || '')], ['Project / Site :', esc(q.site || '')]],
+    rightTitle: 'QUOTATION DETAILS', right: [['Quote No. :', recNo('QT', q.no)], ['Quote Date :', fmtDay(q.date)], ['Valid Until :', fmtDay(q.valid_until || validUntil(q.date, q.valid_days))], ['Currency :', '$ (USD)']],
+    items: (q.items || []).map(l => ({ d: l.name, q: l.qty, p: l.price, a: n(l.qty) * n(l.price) })), minRows: 8,
+    totals: [['Subtotal', money(t.sub)], ['Discount', t.disc ? '−' + money(t.disc) : money(0)], [`Tax / VAT${n(q.tax_pct) ? ' (' + n(q.tax_pct) + '%)' : ''}`, money(t.tax)], ['Delivery / Other', money(t.del)]],
+    grand: ['GRAND TOTAL', money(q.total)], notes: q.notes,
+    terms: termsRows([['Quotation :', `Validity: ${n(q.valid_days) || n(ST('quote_valid_days'))} days from quotation date`]]), thanks: ST('quote_thanks'),
+    prepared: by, qr: qrSVG(`${S.settings.shop_name || 'Maal Energy'}\nQuotation ${recNo('QT', q.no)}\n${fmtDay(q.date)}\nTotal ${money(q.total)}`) });
+}
+function quoteText(q){
+  let t = `*${S.settings.shop_name || 'Maal Energy'}* — Quotation ${recNo('QT', q.no)}\nDate: ${fmtDay(q.date)}\nClient: ${quoteClient(q) || ''}${q.site ? '\nProject: ' + q.site : ''}\n\n`;
+  (q.items || []).forEach((l, i) => { t += `${i + 1}. ${l.name} — ${n(l.qty)} × ${money(l.price)} = ${money(n(l.qty) * n(l.price))}\n`; });
+  const c = quoteCalc(q); if(c.disc) t += `Discount: −${money(c.disc)}\n`; if(c.tax) t += `Tax/VAT: ${money(c.tax)}\n`; if(c.del) t += `Delivery/other: ${money(c.del)}\n`;
+  return t + `\n*GRAND TOTAL: ${money(q.total)}*\nValid until ${fmtDay(q.valid_until)}\n\nAccount: ${payAccounts()}\nTel: ${telLine()}`;
+}
+function showQuote(id){
+  const q = byId('quotes', id); if(!q) return; const c = q.customer_id ? byId('customers', q.customer_id) : null;
+  showDoc('Quotation ' + recNo('QT', q.no), quoteHTML(q), voucherButtons(`quoteHTML(byId('quotes','${id}'))`, c?.phone, quoteText(q), `quoteText(byId('quotes','${id}'))`) + (q.status !== 'Converted' ? `<button class="btn or" onclick="quoteToSale('${id}')">🛒 Convert to sale</button>` : ''));
+  if(q.status === 'Draft') upd('quotes', id, { status: 'Sent' }).catch(() => {});
+}
+async function setQuoteStatus(id, st){ try { await upd('quotes', id, { status: st }); toast('Status: ' + st); render(); } catch(e){ fail(e); } }
+function deleteQuote(id){ confirmBox(`Delete quotation <b>${recNo('QT', byId('quotes', id).no)}</b>?`, async () => { await del('quotes', id); render(); }); }
+function quoteToSale(id){
+  const q = byId('quotes', id); closeModal();
+  const short = (q.items || []).filter(l => l.product_id && byId('products', l.product_id) && n(byId('products', l.product_id).qty) < n(l.qty));
+  if(short.length){ toast('Not enough stock: ' + short.map(l => `${l.name} (have ${n(byId('products', l.product_id).qty)})`).join(', '), true); return; }
+  resetPOS();
+  (q.items || []).forEach(l => { const p = l.product_id ? byId('products', l.product_id) : null; CART.push({ product_id: p ? p.id : null, name: l.name, qty: n(l.qty), price: n(l.price), cost: p ? n(p.cost) : 0, warranty_months: p ? n(p.warranty_months) : 0, has_serial: !!p?.has_serial, serials: '', pkg: null }); });
+  const t = quoteCalc(q);
+  if(t.tax) CART.push({ product_id: null, name: `Tax / VAT (${n(q.tax_pct)}%)`, qty: 1, price: t.tax, cost: 0, warranty_months: 0, has_serial: false, serials: '', pkg: null });
+  if(t.del) CART.push({ product_id: null, name: 'Delivery / other', qty: 1, price: t.del, cost: 0, warranty_months: 0, has_serial: false, serials: '', pkg: null });
+  POS.discount = t.disc; POS.customer_id = q.customer_id || ''; POS.quote_id = q.id; POS.notes = 'From quotation ' + recNo('QT', q.no);
+  go('pos'); toast('🛒 Quotation loaded into the cart — check and complete the sale');
 }
 
 /* ---------- Install (PWA) ---------- */
@@ -1471,7 +1823,7 @@ async function installApp(){
 /* ---------- Start ---------- */
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
 if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
-init().catch(e => { $('login').classList.remove('hide'); fail(e); });
+init().catch(e => { showAuth('in'); fail(e); });
 </script>
 </body>
 </html>

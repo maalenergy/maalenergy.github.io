@@ -1,6 +1,6 @@
 // Maal Energy service worker — keeps the app opening even without internet
-const CACHE = 'maal-energy-v4';
-const FILES = ['./', './index.html', './manifest.json', './supabase.js', './qrcode.js', './maal-energy-logo.png',
+const CACHE = 'maal-energy-v7';
+const FILES = ['./', './index.html', './manifest.json', './supabase.js', './qrcode.js', './html2canvas.min.js', './jspdf.umd.min.js', './maal-energy-logo.png',
                './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x))))); self.clients.claim(); });
