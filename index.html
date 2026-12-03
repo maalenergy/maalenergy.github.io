@@ -299,6 +299,13 @@ table.t td.act{text-align:right;white-space:nowrap}
 @media print{#printArea .vch{max-width:520px;border:0;box-shadow:none}}
 
 
+
+/* ---------- Money privacy (hide / show) ---------- */
+#eyeFloat{display:block;width:100%;margin-top:10px;border:1px solid var(--border);background:#fff;border-radius:999px;padding:8px 14px;font:600 13px/1 inherit;font-family:inherit;color:#0B3FA8;cursor:pointer;box-shadow:0 2px 10px rgba(15,40,90,.08)}
+#eyeFloat:hover{background:#eef3fc}
+body.nomoney #eyeFloat{background:#0B3FA8;color:#fff;border-color:#0B3FA8}
+body.nomoney #main .mny{color:transparent!important;position:relative;white-space:nowrap;user-select:none}
+body.nomoney #main .mny::after{content:'••••••';position:absolute;inset:0;color:#8a94a8;text-align:inherit;letter-spacing:1px;font-weight:700}
 /* ---------- Mobile ---------- */
 @media(max-width:900px){
   #side{transform:translateX(-100%);box-shadow:0 0 40px rgba(0,0,0,.2)}
@@ -355,12 +362,12 @@ table.t td.act{text-align:right;white-space:nowrap}
 <!-- APP -->
 <div id="app" class="hide">
   <aside id="side">
-    <div class="logo"><img src="maal-energy-logo.png" alt="Maal Energy"><button class="btn or sm block hide installBtn" style="margin-top:10px" onclick="installApp()">📲 Install app</button></div>
+    <div class="logo"><img src="maal-energy-logo.png" alt="Maal Energy"><button id="eyeFloat" class="eyeBtn" onclick="toggleMoney()" title="Hide / show money (privacy)">👁️ Hide amounts</button><button class="btn or sm block hide installBtn" style="margin-top:10px" onclick="installApp()">📲 Install app</button></div>
     <nav id="nav"></nav>
     <div class="foot" id="userFoot"></div>
   </aside>
   <div id="scrim" onclick="toggleSide(false)"></div>
-  <header id="top"><button class="menu" onclick="toggleSide(true)" aria-label="Menu">☰</button><img src="maal-energy-logo.png" alt="Maal Energy"><button class="menu" onclick="go('pos')" aria-label="New sale">🛒</button></header>
+  <header id="top"><button class="menu" onclick="toggleSide(true)" aria-label="Menu">☰</button><img src="maal-energy-logo.png" alt="Maal Energy"><span style="display:flex;align-items:center"><button class="menu eyeBtn" onclick="toggleMoney()" aria-label="Hide or show money">👁️</button><button class="menu" onclick="go('pos')" aria-label="New sale">🛒</button></span></header>
   <main id="main"></main>
   <nav id="bottom"></nav>
 </div>
@@ -629,6 +636,33 @@ function render(){
   window.scrollTo(0, 0);
 }
 const AFTER = {};
+/* ---------- Money privacy ---------- */
+const MONEY_RE = /-?\$\d[\d,]*(?:\.\d+)?/g;
+function wrapMoney(root){
+  if(!root) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: t => {
+    const p = t.parentNode; if(!p || p.closest('.mny,script,style,textarea,option,.a4')) return NodeFilter.FILTER_REJECT;
+    MONEY_RE.lastIndex = 0; return MONEY_RE.test(t.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
+  const nodes = []; while(w.nextNode()) nodes.push(w.currentNode);
+  for(const t of nodes){
+    const frag = document.createDocumentFragment(), v = t.nodeValue; let last = 0; MONEY_RE.lastIndex = 0; let m;
+    while((m = MONEY_RE.exec(v))){ if(m.index > last) frag.appendChild(document.createTextNode(v.slice(last, m.index))); const sp = document.createElement('span'); sp.className = 'mny'; sp.textContent = m[0]; frag.appendChild(sp); last = m.index + m[0].length; }
+    if(last < v.length) frag.appendChild(document.createTextNode(v.slice(last)));
+    t.parentNode.replaceChild(frag, t);
+  }
+}
+function applyMoneyPrivacy(){
+  const on = localStorage.getItem('maalHideMoney') === '1';
+  document.body.classList.toggle('nomoney', on);
+  document.querySelectorAll('.eyeBtn').forEach(b => { b.textContent = b.id === 'eyeFloat' ? (on ? '🙈 Show amounts' : '👁️ Hide amounts') : (on ? '🙈' : '👁️'); });
+}
+function toggleMoney(){ localStorage.setItem('maalHideMoney', localStorage.getItem('maalHideMoney') === '1' ? '0' : '1'); applyMoneyPrivacy(); toast(document.body.classList.contains('nomoney') ? '🙈 Amounts hidden' : '👁️ Amounts shown'); }
+(function(){
+  let busy = false;
+  const mo = new MutationObserver(() => { if(busy) return; busy = true; try { wrapMoney($('main')); } finally { busy = false; mo.takeRecords(); } });
+  document.addEventListener('DOMContentLoaded', () => { applyMoneyPrivacy(); const m = $('main'); if(m){ wrapMoney(m); mo.observe(m, { childList: true, subtree: true, characterData: true }); } });
+})();
+
 
 /* ---------- Modal & forms ---------- */
 let MODAL_SAVE = null;
