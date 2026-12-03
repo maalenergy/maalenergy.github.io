@@ -190,6 +190,7 @@ table.t td.act{text-align:right;white-space:nowrap}
 .a4 .dtot>div{display:flex;justify-content:space-between;gap:10px;padding:3px 10px}
 .a4 .dtot .gr{background:#FF8A00;color:#fff;font-weight:800;font-size:15px;padding:6px 10px}
 .a4 .dtot .due{color:#c0362c;font-weight:800}.a4 .dtot .okk{color:#1d7a46;font-weight:800}
+.t tr.grp td{background:#eaf1fd;color:#0B3FA8;font-weight:800;font-size:14px;padding:10px 12px;border-top:2px solid #b9cdef;text-transform:uppercase;letter-spacing:.4px}.t tr.grp td span{margin-left:8px;font-weight:600;color:#64708a;text-transform:none;font-size:12.5px;letter-spacing:0}
 .a4 .dbarT{background:#0B3FA8;color:#fff;font-weight:800;padding:5px 8px}
 .a4.lt .dit th{background:#eef3fc;color:#0B3FA8;border-bottom:2px solid #b9cdef}
 .a4.lt .dbarT{background:none;color:#0B3FA8;padding:4px 0;border-bottom:2px solid #b9cdef}
@@ -400,7 +401,7 @@ const canSee = p => !ACCESS[ROLE] || ACCESS[ROLE].includes(p === 'newbuy' ? 'buy
 const isBoss = () => ROLE === 'owner' || ROLE === 'manager';
 const meName = () => (S.members.find(m => m.user_id === USER?.id) || {}).name || USER?.email || '';
 
-const CATS = ['Panel','Battery','Inverter','Charge controller','Cable','Breaker / Fuse','Mounting & accessories','Lights & appliances','Other'];
+const CATS = ['Panel','Battery','Inverter','Charge controller','Cable','Breaker','Fuse','Mounting & accessories','Lights & appliances','Other'];
 const METHODS = ['Cash','Zaad','eDahab','Bank'];
 const EXP_CATS = ['Rent','Salaries','Electricity / water','Transport','Shipping','Advertising','Repairs','Other'];
 const JOB_ST = ['Pending','In progress','Done'];
@@ -457,6 +458,11 @@ async function loadAll(){
     throw e;
   })));
   res.forEach((rows, i) => S[TABLES[i]] = rows);
+  // split old "Breaker / Fuse" category into "Breaker" and "Fuse"
+  for(const p of (S.products || []).filter(p => p.category === 'Breaker / Fuse')){
+    const cat = /fuse/i.test(p.name + ' ' + (p.spec || '')) ? 'Fuse' : 'Breaker';
+    try { await upd('products', p.id, { category: cat }); } catch(e){ p.category = cat; }
+  }
   const st = await db.from('settings').select('*').order('updated_at', { ascending: true }).limit(1);
   if(st.error) throw st.error;
   if(st.data && st.data[0]) S.settings = st.data[0];
@@ -925,7 +931,7 @@ VIEWS.stock = () => {
     <label class="tab ${STOCK_F.low ? 'on' : ''}" onclick="STOCK_F.low=!STOCK_F.low;render()">⚠️ Low stock only</label>
   </div>
   <div class="tablewrap"><table class="t"><thead><tr><th>Product</th><th class="hm">Category</th><th class="num">In stock</th><th class="num hm boss">Cost</th><th class="num">Price</th><th class="hm">Warranty</th><th></th></tr></thead><tbody>
-  ${list.map(p => `<tr><td><b>${esc(p.name)}</b><div class="sub">${esc([p.brand, p.spec].filter(Boolean).join(' · '))}${p.has_serial ? ' · 🔢' : ''}</div></td><td class="hm">${esc(p.category)}</td><td class="num"><span class="badge ${n(p.qty) <= 0 ? 'err' : n(p.qty) <= n(p.min_qty) ? 'warn' : 'ok'}">${n(p.qty)} ${esc(p.unit || '')}</span></td><td class="num hm boss">${money(p.cost)}</td><td class="num"><b>${money(p.price)}</b></td><td class="hm">${n(p.warranty_months) ? p.warranty_months + ' months' : '—'}</td><td class="act"><button class="icon-btn boss" title="Adjust quantity" onclick="adjustStock('${p.id}')">±</button><button class="icon-btn boss" title="Edit" onclick="editProduct('${p.id}')">✏️</button><button class="icon-btn boss" title="Delete" onclick="deleteProduct('${p.id}')">🗑️</button></td></tr>`).join('') || '<tr><td colspan="7" class="empty">No products found. Tap "+ New product".</td></tr>'}
+  ${list.map((p, i) => (i === 0 || (list[i - 1].category || '') !== (p.category || '') ? `<tr class="grp"><td colspan="7">${esc(p.category || 'Other')} <span>· ${((k) => k + (k === 1 ? ' item' : ' items'))(list.filter(x => (x.category || '') === (p.category || '')).length)}</span></td></tr>` : '') + `<tr><td><b>${esc(p.name)}</b><div class="sub">${esc([p.brand, p.spec].filter(Boolean).join(' · '))}${p.has_serial ? ' · 🔢' : ''}</div></td><td class="hm">${esc(p.category)}</td><td class="num"><span class="badge ${n(p.qty) <= 0 ? 'err' : n(p.qty) <= n(p.min_qty) ? 'warn' : 'ok'}">${n(p.qty)} ${esc(p.unit || '')}</span></td><td class="num hm boss">${money(p.cost)}</td><td class="num"><b>${money(p.price)}</b></td><td class="hm">${n(p.warranty_months) ? p.warranty_months + ' months' : '—'}</td><td class="act"><button class="icon-btn boss" title="Adjust quantity" onclick="adjustStock('${p.id}')">±</button><button class="icon-btn boss" title="Edit" onclick="editProduct('${p.id}')">✏️</button><button class="icon-btn boss" title="Delete" onclick="deleteProduct('${p.id}')">🗑️</button></td></tr>`).join('') || '<tr><td colspan="7" class="empty">No products found. Tap "+ New product".</td></tr>'}
   </tbody></table></div>
   ${S.stock_adjustments.length ? `<div class="card boss" style="margin-top:14px"><h3>Stock adjustments</h3><div class="list">${S.stock_adjustments.slice(0, 15).map(x => `<div class="row"><span><b>${esc(x.product_name)}</b><br><span class="sub">${fmtD(x.date)} · ${esc(x.reason)}${x.note ? ' · ' + esc(x.note) : ''}</span></span><span style="text-align:right;white-space:nowrap"><b class="${n(x.qty) < 0 ? 'red' : 'green'}">${n(x.qty) > 0 ? '+' : ''}${n(x.qty)}</b>${n(x.qty) < 0 && LOSS_REASONS.includes(x.reason) ? `<br><span class="sub">loss ${money(-n(x.qty) * n(x.cost))}</span>` : ''}</span></div>`).join('')}</div></div>` : ''}`;
 };
@@ -1642,7 +1648,7 @@ function receiptHTML(s){
   if(docStyle('sales') === 'modern') return salesCompact(s);
   const c = s.customer_id ? byId('customers', s.customer_id) : null, bal = r2(n(s.total) - n(s.paid)), [stt] = statusOf(s.total, s.paid);
   const sub = sum(s.items || [], i => n(i.qty) * n(i.price)), by = nameOfUser(s.user_id);
-  return docHTML({ kind: 'sales', title: bal > 0 ? 'Invoice' : 'Receipt', no: recNo('INV', s.no),
+  return docHTML({ kind: 'sales', light: true, title: bal > 0 ? 'Invoice' : 'Receipt', no: recNo('INV', s.no),
     leftTitle: 'CUSTOMER DETAILS', left: [['Client :', esc(c ? c.name : 'Walk-in customer')], ['Address :', esc(c?.address || '')], ['Served by :', esc(by)]],
     rightTitle: bal > 0 ? 'INVOICE DETAILS' : 'RECEIPT DETAILS', right: [['Invoice No. :', recNo('INV', s.no)], ['Date :', whenOf(s)], ['Payment :', esc(s.method) + ' · <b>' + stt + '</b>'], ['Currency :', '$ (USD)']],
     items: (s.items || []).map(i => ({ d: i.name, sub: [i.pkg && '🎁 ' + esc(i.pkg), (i.serials || []).length && 'S/N ' + esc(i.serials.join(', ')), n(i.warranty_months) && `Warranty ${i.warranty_months} months · until ${fmtD(addMonths(s.date, i.warranty_months).toISOString().slice(0, 10))}`].filter(Boolean).join(' · '), q: i.qty, p: i.price, a: n(i.qty) * n(i.price) })),
