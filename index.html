@@ -301,7 +301,7 @@ table.t td.act{text-align:right;white-space:nowrap}
 
 
 /* ---------- Money privacy (hide / show) ---------- */
-#eyeFloat{display:block;width:100%;margin-top:10px;border:1px solid var(--border);background:#fff;border-radius:999px;padding:8px 14px;font:600 13px/1 inherit;font-family:inherit;color:#0B3FA8;cursor:pointer;box-shadow:0 2px 10px rgba(15,40,90,.08)}
+#eyeFloat{display:block;margin:10px auto 0;width:44px;height:44px;border:1px solid var(--border);background:#fff;border-radius:50%;padding:0;font-size:22px;line-height:1;font-family:inherit;color:#0B3FA8;cursor:pointer;box-shadow:0 2px 10px rgba(15,40,90,.08)}
 #eyeFloat:hover{background:#eef3fc}
 body.nomoney #eyeFloat{background:#0B3FA8;color:#fff;border-color:#0B3FA8}
 body.nomoney #main .mny{color:transparent!important;position:relative;white-space:nowrap;user-select:none}
@@ -362,7 +362,7 @@ body.nomoney #main .mny::after{content:'••••••';position:absolute;in
 <!-- APP -->
 <div id="app" class="hide">
   <aside id="side">
-    <div class="logo"><img src="maal-energy-logo.png" alt="Maal Energy"><button id="eyeFloat" class="eyeBtn" onclick="toggleMoney()" title="Hide / show money (privacy)">👁️ Hide amounts</button><button class="btn or sm block hide installBtn" style="margin-top:10px" onclick="installApp()">📲 Install app</button></div>
+    <div class="logo"><img src="maal-energy-logo.png" alt="Maal Energy"><button id="eyeFloat" class="eyeBtn" onclick="toggleMoney()" title="Hide amounts">👁️</button><button class="btn or sm block hide installBtn" style="margin-top:10px" onclick="installApp()">📲 Install app</button></div>
     <nav id="nav"></nav>
     <div class="foot" id="userFoot"></div>
   </aside>
@@ -654,7 +654,7 @@ function wrapMoney(root){
 function applyMoneyPrivacy(){
   const on = localStorage.getItem('maalHideMoney') === '1';
   document.body.classList.toggle('nomoney', on);
-  document.querySelectorAll('.eyeBtn').forEach(b => { b.textContent = b.id === 'eyeFloat' ? (on ? '🙈 Show amounts' : '👁️ Hide amounts') : (on ? '🙈' : '👁️'); });
+  document.querySelectorAll('.eyeBtn').forEach(b => { b.textContent = on ? '🙈' : '👁️'; b.title = on ? 'Show amounts' : 'Hide amounts'; });
 }
 function toggleMoney(){ localStorage.setItem('maalHideMoney', localStorage.getItem('maalHideMoney') === '1' ? '0' : '1'); applyMoneyPrivacy(); toast(document.body.classList.contains('nomoney') ? '🙈 Amounts hidden' : '👁️ Amounts shown'); }
 (function(){
